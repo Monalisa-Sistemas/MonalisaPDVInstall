@@ -8,6 +8,8 @@ Página de download do **instalador personalizado do MonalisaPDV**, para primeir
 
 Abra o link, clique em **"Baixar instalador"** e siga o assistente. Os três botões de download apontam para o instalador da release oficial marcada como **Latest**.
 
+O link **Ver notas da versão** abre as notas da mesma release estável.
+
 ## Link direto do instalador
 
 https://github.com/Monalisa-Sistemas/MonalisaReleases/releases/latest/download/monalisapdv_install.exe
