@@ -1,12 +1,12 @@
 # MonalisaPDVInstall
 
-Página de download do **instalador personalizado do MonalisaPDV**, para primeira instalação ou atualização, destinada ao time de suporte.
+Visita 3D ao Monalisa PDV e download do instalador para Windows.
 
 ## Página (GitHub Pages)
 
 **https://monalisa-sistemas.github.io/MonalisaPDVInstall/**
 
-Abra o link, clique em **"Baixar instalador"** e siga o assistente. Os três botões de download apontam para o instalador da release oficial marcada como **Latest**.
+Clique em **Baixar PDV** no topo para obter o instalador da versão estável mais recente. O [guia de instalação](demo/instalar.html) mantém as instruções para o suporte.
 
 O link **Ver notas da versão** abre as notas da mesma release estável.
 
@@ -22,4 +22,11 @@ O instalador WPF personalizado é preparado a partir do pacote dessa versão pel
 
 O EXE já contém o sistema e os componentes de instalação. Depois do download, não precisa abrir o antigo Monalisa Downloader. O assistente identifica instalação ou atualização, permite conferir destino e componentes e solicita a autorização do Windows para instalar. Ao concluir, o suporte abre o PDV pelo atalho ou pelo menu Iniciar; o aplicativo não inicia automaticamente.
 
-Este repositório contém somente a página e suas instruções. O código do instalador e seu processo de geração permanecem no repositório `MonalisaPdv`.
+Este repositório contém a página, suas instruções e uma demonstração independente. O código do instalador e seu processo de geração permanecem no repositório `MonalisaPdv`.
+
+
+## Visita 3D ao Monalisa PDV
+
+A página inicial abre a loja em 3D. Escolha o atendimento tradicional ou o [self-checkout](demo/loja.html#self). O botão **Testar os caixas** abre [a demonstração interativa](demo/index.html). A página de instalação mantém seus links de download e não carrega a cena 3D.
+
+O GitHub Pages serve arquivos estáticos a partir da raiz. Edite [o projeto Vite em _src](_src/README.md) e gere novamente o `index.html` da raiz e a pasta `demo/` com `npm run build` antes de versionar. Os links relativos preservam o prefixo do repositório no Pages.
