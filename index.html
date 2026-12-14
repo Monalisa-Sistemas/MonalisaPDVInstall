@@ -3,23 +3,29 @@
   <head>
     <base href="./demo/" />
     <script>
-      if (location.hash === "#como-instalar")
-        location.replace(new URL("instalar.html#como-instalar", document.baseURI));
+      function openInstallGuide() {
+        if (location.hash === "#como-instalar")
+          location.replace(new URL("instalar.html#como-instalar", document.baseURI));
+      }
+      window.addEventListener("hashchange", openInstallGuide);
+      openInstallGuide();
     </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sua loja em movimento · Monalisa PDV</title>
     <link rel="icon" href="./logo_monalisa.png" />
-    <script type="module" crossorigin src="./assets/loja-Cg_cAz_K.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/preload-helper-DRvfxHwN.js">
-    <link rel="modulepreload" crossorigin href="./assets/receipt-B-rMzH5i.js">
-    <link rel="modulepreload" crossorigin href="./assets/payment-screen-D3apuJ_M.js">
-    <link rel="stylesheet" crossorigin href="./assets/loja-CkY3Gc99.css">
+    <script type="module" crossorigin src="./assets/loja-6yCOqDz8.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/receipt-CeZtE6c3.js">
+    <link rel="modulepreload" crossorigin href="./assets/payment-screen-DQy1ij4M.js">
+    <link rel="stylesheet" crossorigin href="./assets/loja-B8CxgEG1.css">
   </head>
   <body>
     <main>
       <header>
-        <a class="brand" href="./index.html"
+        <a
+          class="brand"
+          href="./loja.html"
+          aria-label="Monalisa PDV · Voltar ao início"
           ><img
             alt=""
             src="./logo_monalisa.png"
@@ -31,9 +37,7 @@
           <button aria-pressed="true">PDV tradicional</button
           ><button aria-pressed="false">Self-checkout</button>
         </div>
-        <a href="./index.html" class="tour"
-          >Testar<span>&nbsp;os caixas</span>&nbsp;↗</a
-        ><a
+        <a
           class="download"
           href="https://github.com/Monalisa-Sistemas/MonalisaReleases/releases/latest/download/monalisapdv_install.exe"
           download

@@ -27,6 +27,6 @@ Este repositório contém a página, suas instruções e uma demonstração inde
 
 ## Visita 3D ao Monalisa PDV
 
-A página inicial abre a loja em 3D. Escolha o atendimento tradicional ou o [self-checkout](demo/loja.html#self). O botão **Testar os caixas** abre [a demonstração interativa](demo/index.html). A página de instalação mantém seus links de download e não carrega a cena 3D.
+A página inicial abre a loja em 3D. Escolha o atendimento tradicional ou o [self-checkout](demo/loja.html#self). Os links antigos da demonstração curta redirecionam para a visita completa. A página de instalação mantém seus links de download e não carrega a cena 3D.
 
 O GitHub Pages serve arquivos estáticos a partir da raiz. Edite [o projeto Vite em _src](_src/README.md) e gere novamente o `index.html` da raiz e a pasta `demo/` com `npm run build` antes de versionar. Os links relativos preservam o prefixo do repositório no Pages.

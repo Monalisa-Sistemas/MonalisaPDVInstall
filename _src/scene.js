@@ -10,6 +10,43 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 import { kiosk } from "./kiosk.js";
 
+// One instanced draw for the compact keyboard between the stand and the scanner.
+function counterKeyboard() {
+  const board = new T.InstancedMesh(
+    new T.BoxGeometry(),
+    new T.MeshStandardMaterial({ roughness: 0.68 }),
+    1 + 5 * 16 - 5,
+  );
+  const part = new T.Object3D();
+  let n = 0;
+  function key(x, z, w, d, y, h, color) {
+    part.position.set(x, y, z);
+    part.scale.set(w, h, d);
+    part.updateMatrix();
+    board.setMatrixAt(n, part.matrix);
+    board.setColorAt(n++, new T.Color(color));
+  }
+  key(0, 0.469, 1.48, 0.39, 0.031, 0.062, 0x1d2628);
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 16; col++) {
+      const space = row === 4 && col === 4;
+      const accent = col === 15 && row >= 3;
+      key(
+        (col - 7.5 + (space ? 2.5 : 0)) * 0.089,
+        0.325 + row * 0.072,
+        space ? 0.522 : 0.08,
+        0.061,
+        0.073,
+        0.024,
+        accent ? 0x24976f : row === 0 ? 0x526264 : 0x354246,
+      );
+      if (space) col += 5;
+    }
+  }
+  board.receiveShadow = true;
+  return board;
+}
+
 function artwork(lines, bg, color) {
   const c = document.createElement("canvas");
   c.width = 768;
@@ -95,6 +132,12 @@ export async function studio(canvas, urls) {
     models,
     textures,
   ]);
+  const glass = scanner.getObjectByName("Smoked_scanner_glass");
+  if (glass) {
+    glass.material.roughness = 0.16;
+    glass.material.metalness = 0.34;
+    glass.material.color.setHex(0x242b38);
+  }
   const product = can();
   const pdv = new T.Group(),
     self = kiosk();
@@ -102,6 +145,7 @@ export async function studio(canvas, urls) {
   const bag = place(pdv, shoppingBag(), [2.48, 0, -0.16], 0.93);
   bag.rotation.y = -0.12;
   place(pdv, monitor, [0, 0, 0]);
+  pdv.add(counterKeyboard());
   place(pdv, scanner, [0, 0, 1.12]);
   place(pdv, printer, [-2.16, 0, 0.64], 0.55);
   const screens = [
@@ -265,7 +309,7 @@ export async function studio(canvas, urls) {
     paper.frustumCulled = false;
     paper.position.set(...(mode ? [-1.53, 1.76, 0.26] : [-2.16, 0.873, 0.904]));
   }
-  for (const obj of [pdv, self, reader, product, paper])
+  for (const obj of [monitor, printer, scanner, reader, product, paper])
     obj.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
@@ -354,11 +398,7 @@ export async function studio(canvas, urls) {
     pdv.visible = !mode;
     screens[mode].material.map =
       maps[
-        p < 1.18
-          ? 15 + mode
-          : !mode && order.mask && p < 2.48
-            ? 7 + order.mask
-            : mode * 4 + (p < 2.48 ? 1 : p < 3.65 ? 2 : 3)
+        p < 0.965 ? 15 + mode : mode * 4 + (p < 2.48 ? 1 : p < 3.65 ? 2 : 3)
       ];
     if (mode && pos >= 0) {
       const step = Math.round(pos);
@@ -371,7 +411,7 @@ export async function studio(canvas, urls) {
               ? 17
               : step === 3
                 ? 18
-                : step === 4 || (step === 5 && p < 1.18)
+                : step === 4 || (step === 5 && p < 0.965)
                   ? 16
                   : step === 6 || step === 5
                     ? 5
@@ -509,7 +549,11 @@ export async function studio(canvas, urls) {
       arrival > 0 && (!mode || pos < 0 || (pos >= 4 && pos < 12));
     product.rotation.set(
       0,
-      0.14 + 0.35 * (1 - across),
+      T.MathUtils.lerp(
+        mode ? 0.34 : 0.32 - 0.75 * smooth(p, 0.22, 0.96),
+        0.14,
+        across,
+      ),
       -0.13 * Math.sin(pass * Math.PI) * (1 - approach),
     );
     beam.visible = p > 0.84 && p < 1.24;

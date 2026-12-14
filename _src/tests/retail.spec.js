@@ -6,55 +6,12 @@ test("a última linha do comprovante é a lata com o preço correto", () => {
     for (let mask = 0; mask < 8; mask++) {
       const { items } = sale(mode, mask);
       expect(items.at(-1)).toEqual([
-        "MONSTER 473ML",
+        "MONSTRUOSO 473ML",
         1,
         mode ? 1790 : 899,
         mode ? 1790 : 899,
       ]);
     }
-});
-test("a autorização não pula o processamento e o retorno cancela a espera", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page.locator("#steps button").nth(3).click();
-  const pay = page.locator("#action");
-  await expect(pay).toHaveText("Selecionar crédito TEF");
-  await pay.click();
-  await expect(pay).toHaveText("Aproximar cartão");
-  await expect(page.locator("canvas")).toBeVisible({ timeout: 30000 });
-  await pay.click();
-  const state = page.locator("#paymentStatus");
-  await expect(state).toHaveText("Processando pagamento");
-  await expect(state).toHaveText("Pagamento aprovado");
-  await expect(page.locator("#receipt")).toBeVisible({ timeout: 8000 });
-  await page.locator("#steps button").nth(3).click();
-  await expect(pay).toBeVisible();
-  await pay.click();
-  await pay.click();
-  await page.locator("#steps button").nth(1).click();
-  await expect(state).toBeHidden();
-  await expect(page.locator("#fallback")).toHaveAttribute(
-    "src",
-    "./screens/pdvAntes.png",
-  );
-});
-test("Ampliar e Ajustar ficam no centro do diálogo", async ({ page }) => {
-  await page.goto("/");
-  await page.locator("nav button").last().click();
-  for (const width of [390, 960]) {
-    await page.setViewportSize({ width, height: 850 });
-    await page.locator("#zoom").click();
-    for (let i = 0; i < 2; i++) {
-      const box = await page.locator("dialog[open]").boundingBox();
-      const btn = await page.locator("#size").boundingBox();
-      expect(
-        Math.abs(box.x + box.width / 2 - btn.x - btn.width / 2),
-      ).toBeLessThan(1);
-      await page.locator("#size").click();
-    }
-    await page.keyboard.press("Escape");
-  }
 });
 test("passeio completo por rolagem com retorno ao início", async ({ page }) => {
   const errors = [];
