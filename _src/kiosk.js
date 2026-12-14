@@ -24,7 +24,7 @@ function inscription(parent, label, width, x, y, z) {
   parent.add(sign);
 }
 
-export function kiosk() {
+export function kiosk(explodable = true) {
   const root = new T.Group();
   root.name = "Totem Monalisa Self Checkout";
 
@@ -69,7 +69,9 @@ export function kiosk() {
 
   function panel(material, size, position, radius = 0.025, shadow = true) {
     const mesh = new T.Mesh(
-      new RoundedBoxGeometry(...size, 2, radius),
+      radius <= 0.009
+        ? new T.BoxGeometry(...size)
+        : new RoundedBoxGeometry(...size, radius < 0.045 ? 1 : 2, radius),
       material,
     );
     mesh.position.set(...position);
@@ -86,6 +88,48 @@ export function kiosk() {
   panel(satin, [1.23, 1.24, 0.25], [0, 0.86, -0.115], 0.07);
   panel(graphite, [0.62, 0.032, 0.025], [0, 1.32, 0.021], 0.008);
 
+  for (const side of [-1, 1]) {
+    panel(
+      rubber,
+      [0.014, 0.94, 0.016],
+      [side * 0.536, 0.83, 0.015],
+      0.005,
+      false,
+    );
+    panel(
+      steel,
+      [0.18, 0.021, 0.018],
+      [side * 0.36, 0.41, 0.016],
+      0.004,
+      false,
+    );
+  }
+  // Foot pads, lock and service seam stay fixed when the display separates.
+  for (const side of [-1, 1]) {
+    panel(
+      rubber,
+      [0.28, 0.022, 0.24],
+      [0.11 + side * 0.895, 0.01, 0.435],
+      0.007,
+      false,
+    );
+    panel(
+      steel,
+      [0.031, 0.13, 0.019],
+      [side * 0.554, 1.12, 0.022],
+      0.006,
+      false,
+    );
+    for (let i = 0; i < 5; i++)
+      panel(
+        graphite,
+        [0.124, 0.014, 0.009],
+        [side * 0.12, 0.43 + i * 0.037, 0.015],
+        0.004,
+        false,
+      );
+  }
+  panel(steel, [0.37, 0.023, 0.017], [0, 1.315, 0.031], 0.006, false);
   const displayStart = root.children.length;
   // Reinforced portrait housing and graphite face. Leave the +Z face clear for the display.
   panel(graphite, [1.99, 3.59, 0.49], [0, 3.22, -0.44], 0.17);
@@ -97,10 +141,39 @@ export function kiosk() {
   }
   panel(status, [0.44, 0.012, 0.013], [0, 4.953, -0.008], 0.005, false);
 
+  // Slim display insert, speaker slots and a status light.
+  panel(rubber, [0.34, 0.056, 0.026], [0, 4.929, 0.003], 0.013, false);
+  for (let i = 0; i < 5; i++)
+    panel(
+      steel,
+      [0.014, 0.027, 0.008],
+      [-0.102 + i * 0.036, 4.929, 0.017],
+      0.004,
+      false,
+    );
+  panel(status, [0.044, 0.019, 0.008], [0.106, 4.929, 0.017], 0.006, false);
   const readerStart = root.children.length;
   // Under-screen controls and the scanner deck.
   panel(satin, [2.17, 0.38, 0.52], [0, 1.4, -0.22], 0.079);
   panel(graphite, [1.95, 0.28, 0.055], [0, 1.405, 0.038], 0.046);
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 7; j++)
+      panel(
+        rubber,
+        [0.019, 0.104, 0.009],
+        [side * (0.65 + j * 0.035), 1.413, 0.067],
+        0.004,
+        false,
+      );
+    panel(
+      status,
+      [0.201, 0.012, 0.008],
+      [side * 0.755, 1.32, 0.066],
+      0.004,
+      false,
+    );
+  }
+  inscription(root, "Monalisa", 0.481, 0, 1.492, 0.069);
   panel(satin, [1.05, 0.21, 0.86], [0, 1.28, 0.44], 0.084);
   panel(graphite, [0.92, 0.067, 0.63], [0, 1.37, 0.58], 0.037);
   panel(glass, [0.75, 0.026, 0.44], [0, 1.406, 0.6], 0.024, false).name =
@@ -117,6 +190,22 @@ export function kiosk() {
     ray.name = "Laser " + (index + 1);
   }
 
+  for (const side of [-1, 1]) {
+    panel(
+      steel,
+      [0.019, 0.008, 0.375],
+      [side * 0.414, 1.406, 0.591],
+      0.005,
+      false,
+    );
+    panel(
+      status,
+      [0.04, 0.009, 0.018],
+      [side * 0.362, 1.407, 0.853],
+      0.003,
+      false,
+    );
+  }
   const printerStart = root.children.length;
   // Side-mounted thermal printer. The paper emerges in +Z through an open slot.
   const exit = new T.Group();
@@ -173,6 +262,9 @@ export function kiosk() {
   for (const x of [1.02, 1.84]) {
     panel(graphite, [0.013, 0.005, 0.67], [x, 1.241, 0.4], 0.002, false);
   }
+  for (const x of [1.074, 1.78])
+    panel(rubber, [0.133, 0.012, 0.012], [x, 1.14, 0.885], 0.003, false);
+  panel(status, [0.13, 0.014, 0.012], [1.43, 1.14, 0.886], 0.003, false);
   panel(graphite, [0.51, 0.11, 0.33], [1.2, 3.02, -0.18], 0.043);
   panel(graphite, [0.16, 0.18, 0.18], [1.37, 3.12, -0.18], 0.062);
   panel(rubber, [0.43, 0.038, 0.53], [1.35, 3.182, -0.14], 0.017);
@@ -200,6 +292,7 @@ export function kiosk() {
     }
   }
   inscription(root, "Monalisa", 0.75, 0, 0.99, 0.019);
+  if (!explodable) return combineParts(root);
   for (const [i, part] of root.children.entries()) {
     if (i >= printerStart && i < trayStart)
       part.userData.offset = [-1.25, 0.26, 0];

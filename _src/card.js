@@ -17,6 +17,18 @@ export function cardArt() {
   paint.addColorStop(1, "#e34711");
   g.fillStyle = paint;
   g.fillRect(0, 0, c.width, c.height);
+  // Fine engraved curves are baked into the card, not separate meshes.
+  g.lineWidth = 3;
+  for (let i = 0; i < 30; i++) {
+    g.beginPath();
+    g.moveTo(275 + i * 18, 740);
+    g.bezierCurveTo(780 + i * 8, 451, 421 + i * 24, 105, 1140, 212 + i * 14);
+    g.strokeStyle = i % 5 === 0 ? "#ffdd9b85" : "#fff1c741";
+    g.stroke();
+  }
+  g.fillStyle = "#fff1c7";
+  g.font = "800 31px Manrope,sans-serif";
+  g.fillText("D E M O", 887, 630);
   const ink = "#321a12";
   g.fillStyle = ink;
   g.font = "800 75px Manrope,sans-serif";

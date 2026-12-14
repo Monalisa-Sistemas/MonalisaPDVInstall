@@ -3,22 +3,24 @@ import { fitType } from "./type.js";
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
+// Vertex colours allow the parts of each animated item to share one draw.
+const paperStock = new T.MeshStandardMaterial({
+  vertexColors: true,
+  roughness: 0.77,
+  side: T.DoubleSide,
+});
+
 // Five packed items in an open kraft bag. Local coordinates start on the counter.
 export function shoppingBag(fresh = false) {
   const bag = new T.Group();
-  const colors = new Map();
+
   let item = 0;
   function add(shape, color, x, y, z) {
-    if (!colors.has(color))
-      colors.set(
-        color,
-        new T.MeshStandardMaterial({
-          color,
-          roughness: 0.77,
-          side: T.DoubleSide,
-        }),
-      );
-    const m = new T.Mesh(shape, colors.get(color));
+    const rgb = new T.Color(color);
+    const colors = new Float32Array(shape.attributes.position.count * 3);
+    for (let i = 0; i < colors.length; i += 3) rgb.toArray(colors, i);
+    shape.setAttribute("color", new T.BufferAttribute(colors, 3));
+    const m = new T.Mesh(shape, paperStock);
     m.position.set(x, y, z);
     m.castShadow = true;
     m.userData.item = item;
@@ -37,6 +39,19 @@ export function shoppingBag(fresh = false) {
     ctx.textAlign = "center";
     ctx.fillStyle = ink;
     ctx.fillText(word, 256, surface.height * 0.5);
+    if (word === "Monalisa") {
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ink;
+      ctx.beginPath();
+      ctx.moveTo(110, surface.height * 0.76);
+      ctx.quadraticCurveTo(
+        256,
+        surface.height * 1.05,
+        402,
+        surface.height * 0.76,
+      );
+      ctx.stroke();
+    }
     const map = new T.CanvasTexture(surface);
     map.colorSpace = T.SRGBColorSpace;
     const m = new T.Mesh(
@@ -65,7 +80,18 @@ export function shoppingBag(fresh = false) {
     );
     add(new T.TubeGeometry(arc, 25, 0.022, 7, false), 0x734424, 0, 0, 0);
   }
-  print("Monalisa", 0, 0.53, 0.425, 1.06, 0.28, "#163f32");
+  for (const side of [-1, 1]) {
+    add(
+      new T.CylinderGeometry(0.046, 0.046, 0.01, 14),
+      0x734424,
+      side * 0.36,
+      0.956,
+      0.427,
+    ).rotation.x = Math.PI / 2;
+    box(0.012, 0.85, 0.012, 0x986033, side * 0.585, 0.516, 0.419);
+  }
+  box(1.29, 0.078, 0.015, 0x986033, 0, 0.06, 0.417);
+  print("Monalisa", 0, 0.55, 0.425, 1.03, 0.4, "#163f32");
   box(1.22, 0.03, 0.78, kraft, 0, 0.025, 0);
   if (fresh) {
     item = 6;

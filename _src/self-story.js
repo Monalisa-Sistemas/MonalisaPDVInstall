@@ -48,9 +48,9 @@ export const selfStory = [
     1,
     "Leitura",
     "Passe pelo|leitor.",
-    "O Monster de 473 ml tem R$ 2,00 de desconto. O leitor identifica o produto e a oferta entra na compra.",
+    "O Monstruoso de 473 ml tem R$ 2,00 de desconto. O leitor identifica o produto e a oferta entra na compra.",
     "Conferir a tela",
-    "Monster   ·   R$ 15,90",
+    "Monstruoso   ·   R$ 15,90",
   ],
   [
     1,
@@ -137,7 +137,7 @@ export const selfStory = [
     0,
     "Monalisa Self-checkout",
     "Seu ritmo.|Sua escolha.",
-    "Experimente a compra no totem, amplie as telas reais e confira o comprovante da simulação.",
-    "Testar o self-checkout",
+    "Veja a mesma compra pelo lado de quem opera o caixa, da leitura dos produtos à reposição.",
+    "Conhecer o PDV tradicional",
   ],
 ];

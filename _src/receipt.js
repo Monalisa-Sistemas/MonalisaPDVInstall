@@ -6,7 +6,7 @@ export const adjustments = [
 const products = [
   "ARROZ BRANCO",
   "FEIJAO CARIOCA",
-  "MONSTER 473ML",
+  "MONSTRUOSO 473ML",
   "LEITE INTEGRAL",
   "OLEO DE SOJA",
   "MACARRAO",

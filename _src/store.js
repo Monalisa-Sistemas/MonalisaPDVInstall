@@ -1,4 +1,5 @@
-import { customers } from "./people.js";
+import { aislePanels } from "./aisle.js";
+import { customers, aisleShopper } from "./people.js";
 import { can as drink } from "./can.js";
 import { receipt as printSlip, sale } from "./receipt.js";
 import * as T from "three";
@@ -20,7 +21,7 @@ const COLORS = {
 const C = COLORS;
 const BOX = new T.BoxGeometry(1, 1, 1);
 const ROUND = new RoundedBoxGeometry(1, 1, 1, 2, 0.083);
-const CAN = new T.CylinderGeometry(0.5, 0.5, 1, 10);
+const CAN = new T.CylinderGeometry(0.5, 0.5, 1, 8);
 const STOCK_AT = v(-7.4, 0, -4.88);
 const OFFICE_AT = v(7.5, 0, -4.5);
 
@@ -145,6 +146,29 @@ function batchFurniture(parent) {
   finish();
 }
 
+// Each leaf uses the same low-poly blade in every planter.
+const fruit = new T.SphereGeometry(0.5, 6, 4);
+const blade = new T.SphereGeometry(0.5, 6, 4).scale(1, 1, 0.22).rotateX(0.55);
+function plant(add, x, y, z, k) {
+  add(CAN, 0xc8683d, [0.46 * k, 0.38 * k, 0.46 * k], x, y + 0.19 * k, z);
+  add(CAN, 0xe9925a, [0.5 * k, 0.072 * k, 0.5 * k], x, y + 0.349 * k, z);
+  add(CAN, 0x50372c, [0.435 * k, 0.02 * k, 0.435 * k], x, y + 0.385 * k, z);
+  for (let j = 0; j < 13; j++) {
+    const yaw = j * 2.4,
+      t = j / 13;
+    const h = (0.88 - 0.48 * t) * k;
+    const r = (0.04 + 0.15 * t) * k;
+    add(
+      blade,
+      [0x43885b, 0x265542, 0x67a952][j % 3],
+      [0.194 * k, h, h * 0.87],
+      x + Math.sin(yaw) * r,
+      y + 0.36 * k + h * 0.4,
+      z + Math.cos(yaw) * r,
+      yaw,
+    );
+  }
+}
 function architecture(scene) {
   const door = new T.Group();
   const facade = new T.Group();
@@ -192,6 +216,39 @@ function architecture(scene) {
       -4.46 + i * 0.303,
     );
   }
+
+  const outdoor = fixtures(facade);
+  // Wood fins, pavement joints and two planters frame the entrance.
+  for (const side of [-1, 1]) {
+    plant(outdoor.instance, side * 5.42, 0.403, 4.92, 1.26);
+    for (let j = 0; j < 5; j++) {
+      instance(
+        BOX,
+        0xafb09b,
+        [0.014, 0.005, 1.21],
+        side * (1.51 + j * 0.95),
+        0.402,
+        5,
+      );
+      put(
+        facade,
+        j % 2 ? 0xc08b51 : 0xe4ae68,
+        [0.097, 2.52, 0.1],
+        [side * (5.47 + j * 0.139), 1.68, 4.12],
+      );
+    }
+    for (let j = 0; j < 14; j++)
+      put(
+        facade,
+        0x347562,
+        [0.053, 0.48, 0.029],
+        [side * (2.05 + j * 0.266), 3.43, 4.25],
+      );
+    put(facade, 0xffb13e, [0.49, 0.045, 0.035], [side * 1.63, 3.446, 4.26]);
+    put(facade, 0xf3d28b, [0.68, 0.059, 0.34], [side * 3.47, 2.92, 4.08]);
+  }
+  for (let j = 0; j < 6; j++)
+    instance(BOX, 0x4a7868, [2.38, 0.006, 0.022], 0, 0.404, 4.73 + j * 0.069);
 
   // A removable face reveals the same shop during the close camera chapters.
   put(facade, C.pine, [12.5, 0.87, 0.47], [0, 3.37, 4.01], { geometry: ROUND });
@@ -246,6 +303,8 @@ function architecture(scene) {
     return leaf;
   });
   finish();
+  outdoor.finish();
+  [facade, ...fronts].forEach(batchFurniture);
   return { facade, fronts };
 }
 
@@ -256,6 +315,7 @@ function merchandise(scene) {
     [0x4b8bc4, 0x4cae87, 0xe69248, 0xc35248, 0xefe2aa, 0x274947],
     [0xe5ac58, 0xdd754e, 0x447e6d, 0x4a4a64, 0xc8a46d, 0x7ea066],
   ];
+  const panels = [];
   for (const [aisle, x, z, length] of [
     [0, -4.33, 1.22, 3.82],
     [1, -2.43, 0.94, 4.33],
@@ -298,7 +358,12 @@ function merchandise(scene) {
             colors[(Math.floor(index / 3) + level * 2 + aisle) % colors.length];
           const height = type < 2 ? 0.24 : 0.3 + type * 0.027;
           const xp = x + side * 0.23;
-          if (type < 2) {
+          if (type === 4) {
+            add(CAN, color, [0.131, 0.31, 0.131], xp, y + 0.19, pp);
+            add(CAN, 0xe6ce8a, [0.076, 0.085, 0.076], xp, y + 0.372, pp);
+            add(CAN, C.pine, [0.085, 0.04, 0.085], xp, y + 0.414, pp);
+            add(CAN, 0xffe7ad, [0.134, 0.092, 0.134], xp, y + 0.181, pp);
+          } else if (type < 2) {
             add(
               CAN,
               color,
@@ -345,8 +410,24 @@ function merchandise(scene) {
           if (index % 3 === 0) {
             add(
               BOX,
+              0x344039,
+              [0.009, 0.012, 0.071],
+              x + side * 0.423,
+              y + 0.007,
+              pp,
+            );
+            add(
+              BOX,
+              0xffb52b,
+              [0.024, 0.046, 0.038],
+              x + side * 0.413,
+              y + 0.006,
+              pp - 0.065,
+            );
+            add(
+              BOX,
               0xf3ecd5,
-              [0.023, 0.037, 0.066],
+              [0.023, 0.044, 0.106],
               x + side * 0.408,
               y + 0.006,
               pp,
@@ -355,17 +436,42 @@ function merchandise(scene) {
         }
       }
     }
-    scene.add(
-      label(
-        ["BEBIDAS", "MERCEARIA", "MASSAS"][aisle],
-        0.69,
-        x,
-        1.97,
-        z + length / 2 + 0.072,
-      ),
-    );
+    panels.push([x, z + length / 2 + 0.072]);
   }
+  aislePanels(scene, panels);
 
+  // A produce stand fills the rear corner while the main aisle stays open.
+  for (let bay = 0; bay < 3; bay++) {
+    const x = 1.72 + 1.42 * bay;
+    add(BOX, C.pine, [1.38, 0.64, 1.02], x, 0.695, -4.16);
+    for (let row = 0; row < 2; row++) {
+      const z = -3.91 - row * 0.49,
+        y = 1.06 + row * 0.22;
+      add(
+        BOX,
+        0xb77841,
+        [1.34, 0.165 + row * 0.22, 0.47],
+        x,
+        1.03 + row * 0.11,
+        z,
+      );
+      for (const side of [-1, 1])
+        add(BOX, 0xe3ae68, [1.34, 0.135, 0.03], x, y + 0.087, z + 0.221 * side);
+      for (let j = 0; j < 14; j++) {
+        const color = [
+          0xde5131, 0xf4ad25, 0x99c649, 0xd83b32, 0x79ac43, 0xff8937,
+        ][bay * 2 + row];
+        add(
+          fruit,
+          color,
+          [0.174, 0.173, 0.17],
+          x - 0.54 + 0.178 * (j % 7),
+          y + 0.142,
+          z + (j < 7 ? -0.087 : 0.087),
+        );
+      }
+    }
+  }
   for (const x of [-4.95, -3.36, -1.77, -0.18]) {
     put(scene, C.pine, [1.53, 2.21, 0.55], [x, 1.48, -4.39], {
       geometry: ROUND,
@@ -396,6 +502,17 @@ function merchandise(scene) {
         );
       }
     }
+    add(BOX, 0xbafce6, [1.33, 0.035, 0.04], x, 2.31, -3.86);
+    add(BOX, 0x1c3934, [0.021, 1.54, 0.034], x, 1.52, -3.815);
+    for (let j = 0; j < 12; j++)
+      add(
+        BOX,
+        C.black,
+        [0.065, 0.08, 0.02],
+        x - 0.559 + j * 0.1,
+        0.591,
+        -4.101,
+      );
     add(BOX, C.metal, [0.027, 0.32, 0.045], x + 0.67, 1.5, -3.83);
   }
   scene.add(
@@ -453,6 +570,19 @@ function stockRoom(scene) {
     for (let row = 0; row < 3; row++) {
       const y = 0.58 + row * 0.7;
       add(BOX, 0xe37942, [1.99, 0.1, 1.23], x, y, -3.9);
+      for (const side of [-1, 1]) {
+        add(BOX, 0xdfad60, [0.104, 0.119, 0.026], x + side * 0.98, y, -3.234);
+        add(BOX, 0x73533e, [0.036, 0.036, 0.012], x + side * 0.98, y, -3.215);
+        for (let j = 0; j < 4; j++)
+          add(
+            BOX,
+            0x192d27,
+            [0.021, 0.048, 0.009],
+            x + side * 0.987,
+            y + 0.15 + j * 0.139,
+            -3.249,
+          );
+      }
       for (let col = 0; col < 3; col++) {
         const w = 0.49 + ((row + col) % 2) * 0.05;
         const h = 0.37 + ((i + col) % 3) * 0.055;
@@ -467,7 +597,26 @@ function stockRoom(scene) {
         );
         add(BOX, 0xefc888, [0.079, 0.015, 0.81], xx, y + 0.051 + h, -3.92);
         add(BOX, 0xf5ecde, [0.19, 0.09, 0.012], xx + 0.05, y + 0.22, -3.513);
-        add(BOX, 0x45453e, [0.12, 0.022, 0.014], xx + 0.05, y + 0.218, -3.508);
+        // Fold the seal down over the carton, with a small routing label.
+        add(BOX, 0xedd093, [0.079, 0.115, 0.009], xx, y + h - 0.004, -3.515);
+        for (let j = 0; j < 10; j++)
+          add(
+            BOX,
+            0x393933,
+            [j % 3 === 0 ? 0.012 : 0.006, 0.045, 0.004],
+            xx - 0.023 + j * 0.016,
+            y + 0.23,
+            -3.505,
+          );
+        add(BOX, 0x655a40, [0.101, 0.008, 0.004], xx + 0.03, y + 0.191, -3.505);
+        add(
+          BOX,
+          0x825932,
+          [0.066, 0.013, 0.006],
+          xx - w * 0.33,
+          y + 0.116,
+          -3.516,
+        );
       }
     }
   }
@@ -481,6 +630,13 @@ function stockRoom(scene) {
   put(scene, C.metal, [0.055, 1.94, 0.068], [-0.96, 1.39, -3.55], {
     geometry: ROUND,
   });
+  // Packing tape, routing marks and rubber ribs on the dispatch ledge.
+  for (let j = 0; j < 6; j++)
+    add(BOX, 0x815631, [0.018, 0.105, 0.012], -0.87 + j * 0.042, 0.784, -2.17);
+  add(BOX, 0xf3d28b, [0.095, 0.46, 0.012], -0.977, 0.76, -2.171);
+  for (let j = 0; j < 8; j++)
+    add(BOX, 0x385551, [0.052, 0.006, 0.48], -1.122 + j * 0.092, 1.538, -1.37);
+  add(BOX, 0xffb553, [0.84, 0.02, 0.02], -0.8, 1.522, -1.048);
   // Dispatch ledge at the end of the path out of storage.
   put(scene, C.pine, [0.88, 0.11, 0.64], [-0.8, 1.48, -1.37], {
     geometry: ROUND,
@@ -491,7 +647,18 @@ function stockRoom(scene) {
   put(scene, C.pine, [0.68, 0.09, 0.54], [-0.8, 0.43, -1.37], {
     geometry: ROUND,
   });
-  scene.add(label("SAÍDA", 0.51, -0.8, 1.48, -1.048, "#fff9e8", "", 3.8));
+  // The floating balance caption occupies the center of the belt.
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 3; j++)
+      add(
+        BOX,
+        0xf5b859,
+        [0.021, 0.025, 0.009],
+        -0.8 + side * (0.29 + 0.042 * j),
+        1.477,
+        -1.046,
+      );
+  }
   const balance = [24, 23].map((units) =>
     label(
       units + " UN.",
@@ -540,6 +707,22 @@ function workstation(scene, texture, x, floor, z, index = 1) {
     put(scene, C.black, [0.83, 0.044, 0.26], [x, floor + 0.036, z + 0.36], {
       geometry: ROUND,
     });
+  if (index === 1) {
+    for (let row = 0; row < 4; row++)
+      for (let col = 0; col < 13; col++)
+        put(
+          scene,
+          col === 12 && row === 3 ? C.green : 0x485450,
+          [0.05, 0.009, 0.04],
+          [x - 0.354 + col * 0.059, floor + 0.062, z + 0.274 + row * 0.057],
+        );
+    put(
+      scene,
+      C.glow,
+      [0.042, 0.012, 0.005],
+      [x + 0.434, floor + 0.296, z + 0.077],
+    );
+  }
   return screen;
 }
 
@@ -571,7 +754,40 @@ function checkout(scene, texture) {
   });
   const screen = workstation(scene, texture, 4.01, 1.53, 2.02);
   scene.add(label("CAIXA 01", 1.34, 3.54, 1.054, 3.073));
-  const printerX = 4.97;
+  for (let roller = 0; roller < 12; roller++)
+    put(
+      scene,
+      0x303b3a,
+      [0.012, 0.006, 0.86],
+      [2.065 + roller * 0.094, 1.558, 2.38],
+    );
+  for (const side of [-1, 1]) {
+    put(
+      scene,
+      0xb2bab0,
+      [1.15, 0.025, 0.035],
+      [2.58, 1.561, 2.38 + side * 0.45],
+    );
+    put(
+      scene,
+      0xf1ae50,
+      [0.75, 0.033, 0.015],
+      [3.68 + side * 1.16, 0.964, 3.078],
+    );
+  }
+  put(scene, 0x152321, [0.32, 0.083, 0.43], [4.504, 1.569, 2.695], {
+    geometry: ROUND,
+  });
+  put(scene, 0x86cfbf, [0.253, 0.009, 0.137], [4.504, 1.615, 2.589]);
+  for (let row = 0; row < 3; row++)
+    for (let col = 0; col < 3; col++)
+      put(
+        scene,
+        row === 2 ? [0xd13c32, 0xffbe50, 0x3dac76][col] : 0x646e70,
+        [0.07, 0.015, 0.048],
+        [4.414 + col * 0.09, 1.616, 2.709 + row * 0.063],
+      );
+  const printerX = 5.065;
   put(scene, C.black, [0.49, 0.32, 0.52], [printerX, 1.68, 2.67], {
     geometry: ROUND,
   });
@@ -617,7 +833,7 @@ function selfCheckout(scene, model, texture, secondaryTexture, readyTexture) {
     pitch = 1.91,
     centerX = 3.4,
     lineZ = 1.98;
-  const base = kiosk();
+  const base = kiosk(false);
   put(base, C.black, [0.37, 0.2, 0.4], [1.35, 3.31, -0.14], {
     geometry: ROUND,
   });
@@ -772,20 +988,50 @@ function office(room, texture) {
   put(scene, C.black, [0.11, 0.36, 0.11], [3.62, 2.44, -2.98], {
     geometry: ROUND,
   });
-  put(scene, 0xd5ddbb, [0.98, 0.72, 0.078], [5.46, 4.04, -4.99], {
+  put(scene, 0xd5ddbb, [0.98, 0.72, 0.078], [5.46, 4.22, -4.99], {
     geometry: ROUND,
   });
+  const chart = new T.Group();
+  chart.position.set(5.46, 3.97, -4.943);
+  scene.add(chart);
+  const bars = fixtures(chart);
+  instance(BOX, 0x6a9182, [0.749, 0.012, 0.018], 5.44, 3.954, -4.943);
   for (let i = 0; i < 7; i++) {
     const h = 0.09 + ((i * 5) % 7) * 0.054;
-    instance(
+    bars.instance(
       BOX,
       i % 3 ? C.green : 0xe6ab53,
       [0.047, h, 0.018],
-      5.16 + i * 0.092,
-      3.79 + h / 2,
-      -4.943,
+      -0.3 + i * 0.092,
+      h / 2,
+      0,
     );
   }
+  bars.finish();
+  // Cabinet seams and a small desk organizer.
+  for (const y of [2.721, 3.08])
+    instance(BOX, 0x11342b, [0.594, 0.016, 0.024], 5.64, y, -3.521);
+  for (let i = 0; i < 3; i++) {
+    instance(
+      CAN,
+      [0x417569, 0xd78747, 0x2f4150][i],
+      [0.023, 0.202 + i * 0.035, 0.023],
+      4.816 + 0.033 * i,
+      3.139,
+      -4.076,
+    );
+    instance(
+      BOX,
+      0xb4c193,
+      [0.51, 0.02, 0.034],
+      3.62,
+      2.325,
+      -2.98,
+      (i * Math.PI) / 3,
+    );
+  }
+  instance(CAN, 0xbc7040, [0.14, 0.147, 0.14], 4.85, 3.092, -4.076);
+  instance(CAN, 0xeeb568, [0.147, 0.022, 0.147], 4.85, 3.162, -4.076);
   put(scene, C.pine, [0.67, 1.23, 0.65], [5.64, 2.91, -3.85], {
     geometry: ROUND,
   });
@@ -794,15 +1040,27 @@ function office(room, texture) {
   });
   for (const y of [2.56, 2.91, 3.25])
     instance(BOX, C.metal, [0.26, 0.04, 0.03], 5.64, y, -3.51);
-  put(scene, 0xbe8868, [0.38, 0.29, 0.38], [1.95, 2.42, -4.31], {
-    geometry: CAN,
-  });
-  for (const [x, y, z] of [
-    [1.84, 2.8, -4.35],
-    [2.01, 2.92, -4.29],
-    [1.95, 2.82, -4.22],
-  ])
-    instance(ROUND, 0x45785f, [0.11, 0.45, 0.17], x, y, z);
+  plant(instance, 1.9, 2.29, -4.22, 0.86);
+  for (let i = 0; i < 4; i++) {
+    const xx = 5.57 + 0.096 * i;
+    instance(
+      BOX,
+      [C.pine, 0xe59b41, 0x50839a, 0xd56c48][i],
+      [0.089, 0.286, 0.33],
+      xx,
+      3.718,
+      -3.881,
+    );
+    instance(BOX, 0xf5edcb, [0.069, 0.101, 0.007], xx, 3.752, -3.712);
+    instance(BOX, C.black, [0.034, 0.03, 0.008], xx, 3.657, -3.712);
+  }
+  instance(BOX, C.metal, [0.03, 0.41, 0.03], 2.485, 3.236, -3.916);
+  instance(CAN, 0x234b4a, [0.245, 0.041, 0.245], 2.485, 3.039, -3.916);
+  instance(BOX, C.metal, [0.312, 0.023, 0.026], 2.627, 3.432, -3.916);
+  instance(CAN, C.pine, [0.262, 0.13, 0.262], 2.77, 3.373, -3.916);
+  instance(CAN, 0xffdf87, [0.237, 0.019, 0.237], 2.77, 3.302, -3.916);
+  instance(ROUND, 0x344a49, [0.385, 0.016, 0.329], 4.28, 3.031, -3.95);
+  instance(fruit, 0xbfc9c0, [0.105, 0.064, 0.177], 4.29, 3.067, -3.928);
   put(scene, 0xf3e8ce, [0.66, 0.014, 0.41], [4.57, 3.022, -3.63], {
     geometry: ROUND,
   });
@@ -833,8 +1091,9 @@ function office(room, texture) {
     6.3,
   );
   room.add(planning);
+  batchFurniture(scene);
   finish();
-  return { screen, planning };
+  return { screen, planning, chart };
 }
 
 function path(scene, start) {
@@ -992,6 +1251,7 @@ export async function store(canvas) {
   scene.add(sales, stock, admin);
   const { facade, fronts } = architecture(sales);
   merchandise(sales);
+  aisleShopper(sales);
   const checkoutGroup = new T.Group();
   const selfGroup = new T.Group();
   sales.add(checkoutGroup, selfGroup);
@@ -1246,6 +1506,8 @@ export async function store(canvas) {
     inventory.balance[1].visible = removed >= 0.65;
     const planned = p >= 4.67;
     management.planning.visible = planned;
+    management.chart.scale.y =
+      0.32 + 0.68 * T.MathUtils.smoothstep(p, 4.55, 4.98);
     setScreen(management.screen, planned ? planningDone : planningStart);
     const drawn =
       T.MathUtils.smoothstep(p, 1.28, 2.98) * 0.668 +

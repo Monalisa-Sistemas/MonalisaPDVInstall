@@ -8,22 +8,13 @@ Na pasta `_src`, use Node 26, npm e Chrome instalado. Rode `npm ci` e `npm run d
 
 ## Navegação
 
-- Alterne os modelos no topo. Role a página, use as setas horizontais ou escolha uma etapa no rodapé.
-- Arraste para girar o equipamento. Na leitura, deslize a lata. Para pagar, selecione Crédito TEF no PDV ou Crédito no self antes de aproximar o cartão. A maquininha permanece em espera até essa escolha.
-- No carrinho, combine promoção, desconto e acréscimo. O total simulado acompanha a maquininha e o cupom. Voltar ao início ou trocar de modelo reinicia a simulação.
-- Use **Ampliar tela** para ver a captura do Flutter. No diálogo, use **Ampliar** e **Ajustar** ou clique na imagem. Escape fecha a visualização. **Conferir cupom** abre o detalhamento simulado.
-- Sem WebGL, a navegação continua com as capturas e os botões. A preferência do sistema por movimento reduzido troca os enquadramentos sem interpolação.
+Use a rolagem, o teclado ou as etapas do rodapé para percorrer a loja. Arraste para girar, clique em Crédito ou continue rolando. No fim, o botão abre a outra história. A marca no topo volta ao início.
 
-## Conteúdo
-
-As 20 imagens em `public/screens` vêm dos widgets Flutter em ambiente de teste, com dados sintéticos. As referências são os testes de venda `pdv_command_dock_test.dart`, finalização `pagamento_shell_visual_test.dart` e autoatendimento `self_checkout_page_fullscreen_qa_test.dart`, com variações temporárias das fixtures. As sete variações do carrinho tradicional usam os bits 1, 2 e 4 para promoção, desconto e acréscimo. No autoatendimento, a simulação de ajustes é externa à captura. As imagens das telas de pagamento e conclusão também representam os exemplos originais. O papel e o visor da maquininha são gerados na página.
-
-Modelos de bancada em GLB gerados com Blender, totem e lata modelados com Three.js. Identidade visual derivada de `assets/images/logo_monalisa.png`. Fontes locais com licenças em `public/licenses`. A lata é uma representação ilustrativa do produto. O comprovante não tem valor fiscal.
-
+As imagens vêm de testes dos widgets Flutter com dados fictícios. Os modelos de bancada foram gerados no Blender, e o totem e a lata foram modelados em Three.js. Licenças em `public/licenses`.
 
 ## Dois percursos de loja
 
-`loja.html` usa 16 pontos de rolagem por modelo. A câmera avança pela fachada, venda, estoque e escritório no atendimento tradicional. O percurso `#self` começa no totem, separa os componentes e mostra a compra do cliente, o pagamento e a equipe. Na ampliação da interface, continue rolando ou use o botão inferior. A página `index.html` mantém o percurso curto com ajuste de preços e cupom.
+`loja.html` usa 16 pontos de rolagem por modelo. A câmera avança pela fachada, venda, estoque e escritório no atendimento tradicional. O percurso `#self` começa no totem, separa os componentes e mostra a compra do cliente, o pagamento e a equipe. Na ampliação da interface, continue rolando ou use o botão inferior. O endereço antigo `demo/index.html` volta à raiz e mantém o modo escolhido.
 
 O carrinho do caixa começa com cinco linhas. A leitura inclui a lata como sexta. O autoatendimento mostra primeiro o arroz, depois o feijão, e avança até nove linhas antes de incluir a décima. As imagens são capturas de widgets Flutter. Os dados da maquete, a redução de 24 para 23 latas e a reposição planejada de 10 unidades (meta de 33) são ilustrativos. A cena não consulta serviços de loja.
 

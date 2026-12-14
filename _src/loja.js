@@ -36,16 +36,16 @@ const story = [
     1,
     "Leitura",
     "Bip. Entrou|na lista.",
-    "O código de barras identifica o Monster de 473 ml. Acompanhe a última linha da tela.",
+    "O código de barras identifica o Monstruoso de 473 ml. Acompanhe a última linha da tela.",
     "Ver a venda",
-    "Monster em promoção · R$ 5,99",
+    "Monstruoso em promoção · R$ 5,99",
   ],
   [
     1,
     2,
     "Carrinho",
     "Tudo à vista.",
-    "O Monster já entra em promoção. Com os descontos e o acréscimo, a compra fica em R$ 55,94.",
+    "O Monstruoso já entra em promoção. Com os descontos e o acréscimo, a compra fica em R$ 55,94.",
     "Conferir ajustes",
     "6 itens   ·   R$ 55,94",
   ],
@@ -54,7 +54,7 @@ const story = [
     2,
     "Preço da venda",
     "Preço|ajustado.",
-    "O Monster entra em promoção. Com mais R$ 2,00 de desconto no feijão e R$ 1,00 de acréscimo no leite, o total muda na hora.",
+    "O Monstruoso entra em promoção. Com mais R$ 2,00 de desconto no feijão e R$ 1,00 de acréscimo no leite, o total muda na hora.",
     "Escolher pagamento",
     "R$ 59,94   →   R$ 55,94",
   ],
@@ -90,7 +90,7 @@ const story = [
     4,
     "Comprovante",
     "Item por item.",
-    "O papel registra os seis produtos, a promoção, o desconto e o acréscimo. O Monster aparece por último.",
+    "O papel registra os seis produtos, a promoção, o desconto e o acréscimo. O Monstruoso aparece por último.",
     "Seguir a venda",
     "Cupom demonstrativo",
   ],
@@ -99,7 +99,7 @@ const story = [
     null,
     "Depois da venda",
     "Para onde|vai a venda?",
-    "Seis produtos prontos para levar. Agora acompanhe a saída do Monster no controle de estoque da loja.",
+    "Seis produtos prontos para levar. Agora acompanhe a saída do Monstruoso no controle de estoque da loja.",
     "Visitar o estoque",
   ],
   [
@@ -107,9 +107,9 @@ const story = [
     null,
     "Estoque · Simulação",
     "Uma lata|a menos.",
-    "Na simulação, a venda registra uma saída no estoque. Das 24 latas de Monster, restam 23 para vender.",
+    "Na simulação, a venda registra uma saída no estoque. Das 24 latas de Monstruoso, restam 23 para vender.",
     "Voltar ao caixa",
-    "Monster 473 ml   ·   24 → 23 un.",
+    "Monstruoso 473 ml   ·   24 → 23 un.",
   ],
   [
     4,
@@ -141,8 +141,8 @@ const story = [
     null,
     "Monalisa PDV",
     "Agora é|com você.",
-    "Experimente o caixa tradicional ou o self-checkout. Passe a lata, combine os ajustes e confira o cupom.",
-    "Testar os caixas",
+    "Agora faça a compra no self-checkout. Passe os produtos, confira a oferta e aproxime o cartão.",
+    "Conhecer o self-checkout",
   ],
 ];
 const end = story.length - 1;
@@ -160,7 +160,7 @@ let shop,
   turn = 0,
   drag,
   last = 0;
-const orders = [sale(0, 0), sale(0, 7), sale(1, 0)];
+const orders = [sale(0, 7), sale(1, 0)];
 let mode = 0;
 let selectedAt = null;
 const paymentStep = () => (mode ? 7 : 6);
@@ -192,11 +192,6 @@ choices.forEach(
         b.setAttribute("aria-label", b.title);
       });
       choices.forEach((btn, k) => btn.setAttribute("aria-pressed", i === k));
-      document
-        .querySelectorAll(".brand, .tour")
-        .forEach(
-          (link) => (link.href = "./index.html" + (mode ? "#self" : "")),
-        );
       request();
     }),
 );
@@ -209,6 +204,15 @@ function go(i) {
     behavior: "instant",
   });
 }
+$(".brand").onclick = (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  pos = goal = 0;
+  selectedAt = null;
+  turn = 0;
+  go(0);
+  request();
+};
 const links = story.map((step, i) => {
   const b = document.createElement("button");
   b.setAttribute("aria-label", step[2]);
@@ -224,7 +228,7 @@ $("#continue").onclick = () =>
   idx === paymentStep() && selectedAt === null
     ? selectCredit()
     : idx === end
-      ? location.assign($(".tour").href)
+      ? choices[1 - mode].click()
       : go(idx + 1);
 window.onkeydown = (e) => {
   if (e.metaKey || e.altKey || e.ctrlKey) return;
@@ -370,7 +374,7 @@ function draw(time) {
       mode,
       phase,
       turn,
-      orders[mode ? 2 : 1],
+      orders[mode],
       mode ? pos : undefined,
       choice,
       selected,
@@ -406,7 +410,7 @@ function draw(time) {
               ? "selfDois"
               : idx === 7
                 ? "self2"
-                : phase < 1.18
+                : phase < 0.965
                   ? "selfAntes"
                   : phase < 2.48
                     ? "self1"
@@ -414,7 +418,7 @@ function draw(time) {
                       ? "self2"
                       : "self3"
         : mix > 0.5
-          ? phase < 1.18
+          ? phase < 0.965
             ? "pdvAntes"
             : phase < 2.48
               ? "pdv1-7"
@@ -435,7 +439,7 @@ function draw(time) {
               poster.src = paymentScreen(
                 poster,
                 currentMode,
-                orders[currentMode ? 2 : 1],
+                orders[currentMode],
                 selected,
               ).toDataURL();
           })
@@ -516,7 +520,7 @@ try {
 }
 try {
   const { studio } = await import("./scene.js");
-  const paths = ["pdvAntes", "pdv1", "pdv2", "pdv3", "pdv1-7"].map(
+  const paths = ["pdvAntes", "pdv1-7", "pdv2", "pdv3"].map(
     (name) => "./screens/" + name + ".png",
   );
   const urls = [];
@@ -524,7 +528,6 @@ try {
   urls[1] = paths[1];
   urls[2] = paths[2];
   urls[3] = paths[3];
-  urls[14] = paths[4];
   for (const [i, name] of [
     [16, "selfAntes"],
     [5, "self1"],
