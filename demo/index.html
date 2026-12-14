@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="./logo_monalisa.png" />
+    <title>Monalisa PDV · Venda em 3D</title>
+    <script type="module" crossorigin src="./assets/index-BVXu1Ef7.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-DRvfxHwN.js">
+    <link rel="modulepreload" crossorigin href="./assets/receipt-B-rMzH5i.js">
+    <link rel="modulepreload" crossorigin href="./assets/payment-screen-D3apuJ_M.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-B9U9wXGY.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong
+          ><img
+            src="./logo_monalisa.png"
+            width="36"
+            height="36"
+            alt=""
+          />Monalisa</strong
+        >
+        <nav aria-label="Modelo de caixa">
+          <button aria-pressed="true">PDV tradicional</button
+          ><button aria-pressed="false">Self-checkout</button>
+        </nav>
+        <div class="tools">
+          <a
+            class="download"
+            href="https://github.com/Monalisa-Sistemas/MonalisaReleases/releases/latest/download/monalisapdv_install.exe"
+            download
+            title="Baixar o instalador para Windows"
+            aria-label="Baixar PDV para Windows"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+            </svg>
+            Baixar PDV</a
+          ><button aria-label="Ampliar tela" id="zoom">
+            <span>Ampliar tela</span
+            ><svg
+              width="19"
+              height="19"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <section>
+        <div id="studio">
+          <canvas aria-hidden="true"></canvas
+          ><img id="fallback" hidden alt="Tela do terminal" />
+          <button id="spot" aria-label="Explorar detalhe">+</button
+          ><span id="hint"></span>
+        </div>
+        <article>
+          <small></small>
+          <h1></h1>
+          <p></p>
+          <div id="adjust" hidden>
+            <div>
+              <button>Promoção</button><button>Desconto</button
+              ><button>Acréscimo</button>
+            </div>
+            <output></output>
+          </div>
+          <span role="status" id="paymentStatus" hidden></span
+          ><button id="receipt" hidden>Conferir cupom ↗</button
+          ><button id="action"></button>
+        </article>
+      </section>
+      <footer>
+        <div id="count"></div>
+        <div id="steps" role="group" aria-label="Etapas da venda"></div>
+        <div id="arrows">
+          <button aria-label="Voltar">←</button
+          ><button aria-label="Avançar">→</button>
+        </div>
+      </footer>
+    </main>
+    <dialog aria-label="Captura do aplicativo">
+      <div>
+        <b></b><button id="size">Ampliar</button
+        ><button id="close" aria-label="Fechar">×</button>
+      </div>
+      <div id="frame" tabindex="0">
+        <img alt="Captura do Flutter com dados de demonstração" />
+      </div>
+    </dialog>
+    <dialog id="slip" aria-label="Cupom da venda">
+      <div>
+        <b>Cupom de demonstração</b><button aria-label="Fechar cupom">×</button>
+      </div>
+      <img id="paperPreview" alt="Cupom" />
+    </dialog>
+  </body>
+</html>
