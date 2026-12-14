@@ -3,12 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // A refresh starts at the first chapter of the selected story.
+      history.scrollRestoration = "manual";
+    </script>
     <title>Sua loja em movimento · Monalisa PDV</title>
     <link rel="icon" href="./logo_monalisa.png" />
-    <script type="module" crossorigin src="./assets/loja-6yCOqDz8.js"></script>
+    <script type="module" crossorigin src="./assets/loja-BCVH3Djb.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/receipt-CeZtE6c3.js">
     <link rel="modulepreload" crossorigin href="./assets/payment-screen-DQy1ij4M.js">
-    <link rel="stylesheet" crossorigin href="./assets/loja-B8CxgEG1.css">
+    <link rel="stylesheet" crossorigin href="./assets/loja-CIW5XgUt.css">
   </head>
   <body>
     <main>
@@ -54,7 +58,8 @@
       <section>
         <div id="visual">
           <canvas id="market"></canvas><canvas id="checkout"></canvas
-          ><img id="poster" alt="Demonstração do PDV" hidden /><span
+          ><img id="opening" alt="" fetchpriority="high" hidden />
+          <img id="poster" alt="Demonstração do PDV" hidden /><span
             id="badge"
           ></span>
         </div>

@@ -150,6 +150,7 @@ document.body.style.height = story.length * 100 + "svh";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const market = $("#market"),
   counter = $("#checkout"),
+  opening = $("#opening"),
   poster = $("#poster");
 let shop,
   register,
@@ -179,6 +180,7 @@ choices.forEach(
       if (mode === i) return;
       selectedAt = null;
       mode = i;
+      if (!(mode ? register : shop)) loadOpening();
       idx = -1;
       pos = goal = 0;
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -380,7 +382,12 @@ function draw(time) {
       selected,
       reduced.matches ? undefined : pos,
     );
-  poster.hidden = !!(mix > 0.5 ? register : shop);
+  // Keep the opening shot in place until the corresponding renderer has drawn.
+  // A separate image prevents a previous cart from flashing during a slow decode.
+  const ready = mix > 0.5 ? register : shop;
+  const intro = idx === 0 || (!mode && idx === 1);
+  opening.hidden = !!ready || !intro;
+  poster.hidden = !!ready || intro;
   const zoom = $("#interface");
   const focus = mode ? 6 : 4;
   const blend = Math.max(0, 1 - Math.abs(pos - focus) * 5);
@@ -508,7 +515,11 @@ visual.onpointerup = (e) => {
 visual.onlostpointercapture = () => (drag = null);
 $("#interface button").onclick = () => go((mode ? 6 : 4) + 1);
 window.onscroll = window.onresize = sync;
+function loadOpening() {
+  opening.src = "./screens/abertura-" + (mode ? "self" : "loja") + ".webp";
+}
 if (location.hash === "#self") choices[1].click();
+else loadOpening();
 sync();
 pos = goal;
 try {
