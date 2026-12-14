@@ -1096,11 +1096,11 @@ function office(room, texture) {
   return { screen, planning, chart };
 }
 
-function path(scene, start) {
+function salesRoute(scene) {
   const trail = new T.CatmullRomCurve3(
     [
-      start,
-      v(3.15, 0.52, 1.66),
+      // Both counters share this aisle. Keep the trail clear of the scanner glass.
+      v(3.15, 0.45, 1.52),
       v(1.51, 0.47, 1.6),
       v(1.37, 0.48, -1.69),
       v(-0.2, 0.51, -2.28),
@@ -1123,12 +1123,8 @@ function path(scene, start) {
     opacity: 0.87,
   });
   const ribbon = new T.Mesh(geometry, material);
-  const pulse = new T.Mesh(
-    new T.SphereGeometry(0.085, 12, 10),
-    new T.MeshBasicMaterial({ color: 0xc3ffd5 }),
-  );
-  scene.add(ribbon, pulse);
-  return { trail, ribbon, pulse, triangles: geometry.index.count };
+  scene.add(ribbon);
+  return ribbon;
 }
 
 const SHOTS = [
@@ -1267,10 +1263,7 @@ export async function store(canvas) {
   const planningStart = replenishCanvas(true);
   const planningDone = replenishCanvas();
   const management = office(admin, planningStart);
-  const tracks = [
-    path(scene, v(3.33, 1.59, 2.63)),
-    path(scene, v(3.65, 1.21, 2.49)),
-  ];
+  const route = salesRoute(scene);
   const frontMaterials = new Map();
   facade.traverse((item) => {
     if (item.isMesh && !frontMaterials.has(item.material)) {
@@ -1512,17 +1505,12 @@ export async function store(canvas) {
     const drawn =
       T.MathUtils.smoothstep(p, 1.28, 2.98) * 0.668 +
       T.MathUtils.smoothstep(p, 4.46, 5.32) * 0.332;
-    tracks.forEach(({ trail, ribbon, pulse, triangles }, index) => {
-      ribbon.visible = index === till && drawn > 0.005 && close < 0.48;
-      pulse.visible = ribbon.visible && p < 6.84;
-      if (ribbon.visible) {
-        ribbon.geometry.setDrawRange(
-          0,
-          Math.floor((triangles * drawn) / 6) * 6,
-        );
-        pulse.position.copy(trail.getPoint(drawn));
-      }
-    });
+    route.visible = drawn > 0.005 && close < 0.48;
+    if (route.visible) {
+      const { tubularSegments, radialSegments } = route.geometry.parameters;
+      const segments = Math.floor(tubularSegments * drawn);
+      route.geometry.setDrawRange(0, segments * radialSegments * 6);
+    }
     const shadowState = [
       till,
       facade.visible,
