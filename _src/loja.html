@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // A refresh starts at the first chapter of the selected story.
+      history.scrollRestoration = "manual";
+    </script>
     <title>Sua loja em movimento · Monalisa PDV</title>
     <link rel="icon" href="./logo_monalisa.png" />
     <link rel="stylesheet" href="./loja.css" />
@@ -51,7 +55,8 @@
       <section>
         <div id="visual">
           <canvas id="market"></canvas><canvas id="checkout"></canvas
-          ><img id="poster" alt="Demonstração do PDV" hidden /><span
+          ><img id="opening" alt="" fetchpriority="high" hidden />
+          <img id="poster" alt="Demonstração do PDV" hidden /><span
             id="badge"
           ></span>
         </div>
