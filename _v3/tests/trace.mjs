@@ -1,0 +1,16 @@
+import {chromium} from '@playwright/test'
+const b=await chromium.launch({channel:'chrome'})
+const page=await b.newPage({viewport:{width:1366,height:768}})
+page.on('console',m=>console.log(m.text().slice(0,140)))
+await page.goto((process.env.URL||'http://127.0.0.1:3220/')+'?review')
+await page.waitForFunction(()=>window.review)
+await page.evaluate(()=>{for(let e of ['scroll','wheel','resize'])window.addEventListener(e,ev=>console.log(e,scrollY,review.stats().p,ev.deltaY,Math.round(performance.now())))})
+await page.mouse.wheel(0,8000)
+await page.waitForTimeout(960)
+await page.mouse.wheel(0,-300)
+await page.waitForTimeout(350)
+console.log(await page.evaluate(()=>[review.stats(),scrollY]))
+await page.waitForTimeout(700)
+for(const n of [5,4,3,2,1,0,5])await page.evaluate(n=>review.jump(n),n)
+for(let i=0;i<5;i++){await page.waitForTimeout(120);console.log(await page.evaluate(()=>[review.stats().p,scrollY,document.querySelector('#software').hidden]))}
+await b.close()

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Monalisa PDV · Prévia local</title>
+    <style>
+      @font-face {
+        font-family: Manrope;
+        src: url("site/Manrope-Variable.ttf");
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #073f3d;
+        color: #fff9ef;
+        font:
+          500 1.05rem/1.6 Manrope,
+          Arial,
+          sans-serif;
+      }
+      main {
+        max-width: 760px;
+        margin: auto;
+        padding: 7vh 6vw 8vh;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 0.8em;
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+      header img {
+        height: 2em;
+        border-radius: 0.4em;
+      }
+      h1 {
+        font-size: clamp(2.8rem, 6vw, 4.4rem);
+        line-height: 1.03;
+        letter-spacing: -0.045em;
+        margin: 1em 0 0.7em;
+      }
+      span {
+        color: #ff924d;
+      }
+      h2 {
+        font-size: 1.28rem;
+        margin: 0 0 0.35em;
+        color: #79e6bd;
+      }
+      section {
+        border-top: 1px solid #ffffff40;
+        padding: 1.3em 0;
+      }
+      p {
+        margin: 0;
+      }
+      small {
+        color: #d3e3db;
+      }
+      a {
+        color: #fff9ef;
+        text-underline-offset: 0.18em;
+      }
+      strong {
+        overflow-wrap: anywhere;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header><img alt="" src="site/logo_monalisa.png" />Monalisa PDV</header>
+      <h1>A loja em movimento<span>.</span></h1>
+      <section>
+        <h2>01 &nbsp; Comece no PC</h2>
+        <p>
+          Extraia o ZIP inteiro em uma pasta local do Windows. Execute
+          <strong>Abrir demonstração.cmd</strong> e mantenha a janela do
+          servidor aberta. O navegador abrirá a prévia automaticamente. O
+          endereço padrão é <a href="http://localhost:3210/">localhost:3210</a>.
+          Se a porta estiver ocupada, use o endereço exibido na janela.
+        </p>
+      </section>
+      <section>
+        <h2>02 &nbsp; Veja no celular</h2>
+        <p>
+          Conecte o celular à mesma rede privada do PC. Aponte a câmera para o
+          QR Code da janela do servidor ou digite o endereço indicado para o
+          celular. Se o Windows solicitar, permita o acesso somente na rede
+          privada de confiança. Redes de convidados podem bloquear a comunicação
+          entre dispositivos.
+        </p>
+      </section>
+      <section>
+        <h2>03 &nbsp; Controle o ritmo</h2>
+        <p>
+          Role a página ou deslize o dedo para avançar e voltar nos dois percursos. Escolha PDV tradicional ou Self-checkout no topo. Ambos começam na loja e seguem até a impressão do cupom. As interações são opcionais. Você também pode consultar a pasta
+          <a href="capturas/">capturas</a>. Para encerrar o servidor, execute
+          <strong>Encerrar demonstração.cmd</strong> ou pressione Ctrl+C na
+          janela do servidor.
+        </p>
+      </section>
+      <small
+        >A prévia funciona sem internet. O instalador oficial do Monalisa PDV
+        para Windows exige conexão. Os dados da compra são fictícios.</small
+      >
+    </main>
+  </body>
+</html>

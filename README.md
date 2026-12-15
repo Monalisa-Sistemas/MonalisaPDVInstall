@@ -29,4 +29,4 @@ Este repositório contém a página, suas instruções e uma demonstração inde
 
 A página inicial abre a loja em 3D. Escolha o atendimento tradicional ou o [self-checkout](demo/loja.html#self). Os links antigos da demonstração curta redirecionam para a visita completa. A página de instalação mantém seus links de download e não carrega a cena 3D.
 
-O GitHub Pages serve arquivos estáticos a partir da raiz. Edite [o projeto Vite em _src](_src/README.md) e gere novamente o `index.html` da raiz e a pasta `demo/` com `npm run build` antes de versionar. Os links relativos preservam o prefixo do repositório no Pages.
+O GitHub Pages serve arquivos estáticos a partir da raiz. A versão atual usa [o projeto Vite em _v3](_v3/README.md). Execute `npm ci` e `npm run build:pages` nessa pasta para atualizar `index.html` e `demo/v3/`. O comando `npm run build` prepara a prévia offline em `preview-v3/`. O projeto anterior permanece em `_src/`. Para retornar à V2, reverta o merge da V3 em uma branch e valide novamente os links de instalação. Os links relativos preservam o prefixo do repositório no Pages.

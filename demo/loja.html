@@ -1,110 +1,14 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script>
-      // A refresh starts at the first chapter of the selected story.
-      history.scrollRestoration = "manual";
-    </script>
-    <title>Sua loja em movimento · Monalisa PDV</title>
-    <link rel="icon" href="./logo_monalisa.png" />
-    <script type="module" crossorigin src="./assets/loja-BJzlmptu.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/receipt-CeZtE6c3.js">
-    <link rel="modulepreload" crossorigin href="./assets/payment-screen-DQy1ij4M.js">
-    <link rel="stylesheet" crossorigin href="./assets/loja-CIW5XgUt.css">
-  </head>
-  <body>
-    <main>
-      <header>
-        <a
-          class="brand"
-          href="./loja.html"
-          aria-label="Monalisa PDV · Voltar ao início"
-          ><img
-            alt=""
-            src="./logo_monalisa.png"
-            width="38"
-            height="38"
-          />Monalisa <span>PDV</span></a
-        >
-        <div class="switch" role="group" aria-label="Tipo de atendimento">
-          <button aria-pressed="true">PDV tradicional</button
-          ><button aria-pressed="false">Self-checkout</button>
-        </div>
-        <a
-          class="download"
-          href="https://github.com/Monalisa-Sistemas/MonalisaReleases/releases/latest/download/monalisapdv_install.exe"
-          download
-          title="Baixar o instalador para Windows"
-          aria-label="Baixar PDV para Windows"
-        >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
-          </svg>
-          Baixar PDV</a
-        >
-      </header>
-      <section>
-        <div id="visual">
-          <canvas id="market"></canvas><canvas id="checkout"></canvas
-          ><img id="opening" alt="" fetchpriority="high" hidden />
-          <img id="poster" alt="Demonstração do PDV" hidden /><span
-            id="badge"
-          ></span>
-        </div>
-        <article>
-          <small></small>
-          <h1></h1>
-          <p></p>
-          <button id="continue"></button>
-        </article>
-      </section>
-      <footer>
-        <output></output>
-        <nav aria-label="Capítulos"></nav>
-        <a
-          class="guide"
-          href="./instalar.html#como-instalar"
-          aria-label="Como instalar o PDV"
-          title="Como instalar o PDV"
-          ><span>Como instalar</span></a
-        >
-        <div class="arrows">
-          <button aria-label="Anterior">←</button
-          ><button aria-label="Próximo">→</button>
-        </div>
-      </footer>
-      <div id="interface" hidden>
-        <div class="sale-screen">
-          <img alt="Carrinho no Monalisa PDV" />
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 750 422"
-            class="price-tour traditional"
-          >
-            <rect x="10" y="209" width="505" height="25" rx="4" />
-            <rect x="528" y="201" width="210" height="43" rx="5" />
-            <rect x="531" y="307" width="204" height="44" rx="6" />
-          </svg>
-          <svg aria-hidden="true" viewBox="0 0 430 765" class="price-tour self">
-            <rect x="12" y="506" width="405" height="37" rx="5" />
-            <rect x="95" y="522" width="83" height="17" rx="5" />
-            <rect x="291" y="707" width="117" height="49" rx="6" />
-          </svg>
-        </div>
-        <button>Continuar ↓</button>
-      </div>
-    </main>
-  </body>
+<head>
+  <meta charset="utf-8" />
+  <title>Monalisa PDV</title>
+  <script>
+    const home = new URL("../", location.href);
+    home.search = location.search;
+    home.hash = location.hash;
+    location.replace(home);
+  </script>
+</head>
+<body><a href="../">Abrir o Monalisa PDV</a></body>
 </html>
