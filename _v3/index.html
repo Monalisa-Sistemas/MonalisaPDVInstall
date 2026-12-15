@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#062524" />
+    <link
+      rel="preload"
+      as="image"
+      href="./d0.webp"
+      media="(min-aspect-ratio: 77/50)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./t0.webp"
+      media="(10/11 < aspect-ratio < 77/50)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="./m0.webp"
+      media="(max-aspect-ratio: 10/11)"
+      fetchpriority="high"
+    />
+    <title>Monalisa PDV — A vida por trás de cada venda</title>
+    <link rel="icon" href="./logo_monalisa.png" />
+    <link
+      rel="preload"
+      href="./Manrope-Variable.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./SpaceGrotesk-Variable.ttf"
+      as="font"
+      type="font/ttf"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      history.scrollRestoration = "manual";
+      scrollTo(0, 0);
+    </script>
+  </head>
+  <body>
+    <main>
+      <div id="poster"></div>
+      <canvas id="scene" aria-label="Supermercado Monalisa em 3D"></canvas>
+      <div class="shade"></div>
+      <div id="software" hidden>
+        <button id="expand" aria-label="Ampliar tela da venda">
+          <img
+            alt="Tela real da venda com o Monstruoso em promoção por R$ 5,99"
+            loading="lazy"
+            src="./screens/pdv1-7.png"
+          /><span></span>
+        </button>
+        <div id="summary">
+          <b>6 produtos · R$ 55,94</b>
+          <p>
+            O preço do Monstruoso caiu de R$ 8,99 para R$ 5,99. A venda já
+            inclui o desconto no feijão e o acréscimo no leite.
+          </p>
+        </div>
+        <button id="pay">Ir ao pagamento →</button>
+      </div>
+      <header>
+        <button id="home" aria-label="Voltar ao início">
+          <img alt="" src="./logo_monalisa.png" />Monalisa <small>PDV</small>
+        </button>
+        <div id="modes" role="group" aria-label="Percurso">
+          <a data-route="pdv" href="./">PDV tradicional</a
+          ><a data-route="self" href="?self">Self-checkout</a>
+        </div>
+        <div class="links">
+          <button id="sound" aria-pressed="false" aria-label="Som">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-8v6" />
+              <path class="mute" d="M2 2l20 20" />
+            </svg>
+          </button>
+          <a
+            id="download"
+            href="https://github.com/Monalisa-Sistemas/MonalisaReleases/releases/latest/download/monalisapdv_install.exe"
+            download
+            aria-label="Baixar PDV para Windows"
+          >
+            <svg viewBox="0 0 24 24">
+              <path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5" /></svg
+            >Baixar PDV
+          </a>
+        </div>
+      </header>
+      <section>
+        <div id="label"></div>
+        <h1></h1>
+        <p id="desc"></p>
+        <button id="action"></button>
+      </section>
+      <footer>
+        <button id="chapters">
+          <svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h14M2 19h20" /></svg
+          >Capítulos
+        </button>
+        <div id="chapterRail">
+          <button id="counter" aria-haspopup="dialog"></button>
+          <div
+            id="progress"
+            role="group"
+            aria-label="Capítulos da história"
+          ></div>
+        </div>
+        <span id="hint">Role para explorar</span>
+        <button id="prev" aria-label="Voltar">
+          <svg viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7" /></svg>
+        </button>
+        <button id="next" aria-label="Avançar">
+          <svg viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7" /></svg>
+        </button>
+      </footer>
+    </main>
+    <dialog id="menu">
+      <form method="dialog"><button aria-label="Fechar">×</button></form>
+      <h2>Capítulos</h2>
+      <nav></nav>
+      <a href="./instalar.html#como-instalar">Como instalar o PDV</a>
+    </dialog>
+    <dialog id="installer">
+      <form method="dialog"><button aria-label="Fechar">×</button></form>
+      <h2>Monalisa PDV</h2>
+      <p>
+        O instalador para Windows requer conexão com a internet. A demonstração
+        funciona offline.
+      </p>
+      <a
+        href="https://github.com/Monalisa-Sistemas/MonalisaReleases/releases/latest/download/monalisapdv_install.exe"
+        rel="noopener"
+        target="_blank"
+        >Baixar para Windows ↗</a
+      ><a href="./instalar.html#como-instalar" target="_blank">Como instalar</a>
+    </dialog>
+    <dialog id="detail">
+      <form method="dialog"><button aria-label="Fechar">×</button></form>
+      <img
+        alt="Tela da venda no Monalisa PDV"
+        loading="lazy"
+        src="./screens/pdv1-7.png"
+      />
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

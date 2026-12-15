@@ -1,0 +1,23 @@
+{
+  "name": "monalisa-v3",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 3220 --strictPort",
+    "build": "vite build --base ./ --outDir ../preview-v3 --emptyOutDir",
+    "build:pages": "vite build --mode pages --base ./ --outDir ../demo/v3 --emptyOutDir && node tools/pages.mjs",
+    "test": "node tests/check.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0",
+    "gsap": "^3.14.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.3",
+    "@playwright/test": "1.66.0",
+    "prettier": "3.10.3",
+    "qrcode": "^1.5.4",
+    "@ffmpeg-installer/ffmpeg": "1.1.0",
+    "@gltf-transform/cli": "^4.2.0"
+  }
+}
