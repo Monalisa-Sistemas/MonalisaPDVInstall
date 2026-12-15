@@ -158,7 +158,9 @@ try {
         const page = await prepare(w, h);
         for (let i = self ? 3 : 1; i <= (self ? 14 : 10); i++) {
           const img = await page.evaluate((n) => {
-            review.jump(n);
+            // Capture the reference camera. The portrait layout fits the
+            // still between the tabs and caption when it is displayed.
+            review.jump(n, 0, { poster: true });
             return document
               .querySelector("#scene")
               .toDataURL("image/webp", 0.86);

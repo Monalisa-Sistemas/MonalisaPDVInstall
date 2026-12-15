@@ -395,11 +395,33 @@ $("scene").onpointerup = (e) => {
     else if (p > cart + 1.95 && p < cart + 2.69) goto(cart + 3);
   }
   drag = null;
+  request();
 };
-$("scene").onpointercancel = () => (drag = null);
+$("scene").onpointercancel = () => {
+  drag = null;
+  request();
+};
 $("expand").onclick = () => $("detail").showModal();
-let lastReveal, lastLive;
-function paint(now) {
+let lastReveal, lastLive, portraitFrame;
+// Measure only when a close-up changes or the viewport is resized. Both
+// the studio can and the totem fill about 48% of the reference frame.
+function frameCloseup(stillCan) {
+  const top = $("modes").getBoundingClientRect().bottom;
+  const bottom = document.querySelector("section").getBoundingClientRect().top;
+  const height = $("scene").clientHeight;
+  const center = (top + bottom) / (2 * height);
+  const scale = gsap.utils.clamp(0.3, 1, (bottom - top - 36) / (0.48 * height));
+  if (stillCan) {
+    // In m2.webp the centre of the can sits 32.8% down the image.
+    $("poster").style.setProperty("--can-height", scale * height + "px");
+    $("poster").style.setProperty(
+      "--can-top",
+      (center - 0.328 * scale) * height + "px",
+    );
+  }
+  return { center, scale };
+}
+function paint(now, poster = false) {
   const reveal = self
     ? 0
     : gsap.utils.clamp(0, 1, Math.min((p - 4.72) / 0.26, (5.49 - p) / 0.28));
@@ -453,6 +475,11 @@ function paint(now) {
     if (!live && chapters[index].at === 2)
       $("desc").textContent =
         "Acompanhe o Monstruoso da prateleira até o caixa.";
+    const closeup = i === 2 || (self && [4, 9, 10].includes(i));
+    portraitFrame =
+      closeup && matchMedia("(max-aspect-ratio: 10/11)").matches
+        ? frameCloseup(!live && i === 2)
+        : null;
     if (!live)
       $("poster").style.backgroundImage =
         i === 0
@@ -475,7 +502,16 @@ function paint(now) {
         },
       );
   }
-  if (live) view.draw(p, reduce.matches ? 0 : now / 1000, yaw, pitch);
+  if (live) {
+    view.setStill(p === target && !drag && p >= 1.43);
+    view.draw(
+      p,
+      reduce.matches ? 0 : now / 1000,
+      yaw,
+      pitch,
+      poster ? null : portraitFrame,
+    );
+  }
 }
 let breeze,
   startedAt,
@@ -503,8 +539,7 @@ function tick(now) {
   else slow = dt > 0.032 ? slow + 1 : Math.max(0, slow - 1);
   if (slow >= 18) {
     slow = 0;
-    const q = view.stats().dpr;
-    if (q > 1) view.resize(Math.max(1, q - 0.25));
+    view.reduceQuality();
   }
   startedAt ??= now;
   paint(now - startedAt);
@@ -575,7 +610,7 @@ async function start() {
   request();
   if (param.has("review"))
     window.review = {
-      jump(n, seconds = 0) {
+      jump(n, seconds = 0, { poster = false } = {}) {
         manual = true;
         clearTimeout(breeze);
         cancelAnimationFrame(frame);
@@ -584,7 +619,7 @@ async function start() {
         yaw = pitch = 0;
         gsap.killTweensOf("section > *");
         gsap.set("section > *", { opacity: 1, y: 0 });
-        paint(seconds * 1000);
+        paint(seconds * 1000, poster);
         window.scrollTo(0, (max() * p) / end);
         ScrollTrigger.update();
         manual = false;
