@@ -20,7 +20,8 @@ import {
 } from "./parts.js";
 export function facade(parent, front, vegetation, vehicles, entrance) {
   parent.add(front);
-  ground(parent, 38, 7.5, 3.75, true);
+  // End the pavement at the inner edge of the curb, not across its top.
+  ground(parent, 38, 7.4, 3.7, true);
   const { put, b, r, o, done } = batch(parent);
   const trees = [];
   b(0x484c49, 0, -0.142, 13, 52, 0.12, 11);
@@ -52,7 +53,7 @@ export function facade(parent, front, vegetation, vehicles, entrance) {
     );
   for (const y of [3.55, 6.58]) {
     b(dark, 0, y, 0.96, 25.7, 0.27, 1.87);
-    put("light", 0xffdd92, 0, y - 0.071, 1.901, 25.7, 0.022, 0.018);
+    put("light", 0xffdd92, 0, y - 0.071, 1.901, 25.66, 0.022, 0.018);
   }
   for (let i = -10; i <= 10; i++) {
     b(wood, 0, 3.403, 1.01 + i * 0.085, 25.5, 0.034, 0.062);
@@ -69,7 +70,7 @@ export function facade(parent, front, vegetation, vehicles, entrance) {
     for (const x of [3.6, 9.1, 12.3]) {
       b(dark, d * x, 1.72, 0.92, 0.49, 3.44, 1.65);
       for (let i = 0; i < 5; i++)
-        b(0x165747, d * x + (i - 2) * 0.1, 1.72, 1.763, 0.072, 3.4, 0.08);
+        b(0x165747, d * x + (i - 2) * 0.1, 1.71, 1.763, 0.072, 3.38, 0.08);
       b(0x143c34, d * x, 0.16, 1.01, 0.65, 0.32, 1.63);
       put("light", 0xffcc80, d * x, 2.08, 1.818, 0.043, 1.71, 0.04);
     }
@@ -119,8 +120,10 @@ export function facade(parent, front, vegetation, vehicles, entrance) {
       s.b(dark, j * 0.811, 1.51, 0.122, 0.05, 3, 0.065);
       s.b(dark, 0, 1.51 + j * 1.443, 0.119, 1.64, 0.119, 0.065);
     }
-    s.b(gold, 0, 1.01, 0.146, 1.62, 0.06, 0.017);
-    s.b(milk, 0, 1.071, 0.146, 1.612, 0.011, 0.017);
+    // Both safety stripes fit between the vertical door frames.
+    const clearWidth = 2 * 0.811 - 0.05;
+    s.b(gold, 0, 1.01, 0.146, clearWidth, 0.06, 0.017);
+    s.b(milk, 0, 1.071, 0.146, clearWidth, 0.011, 0.017);
     s.done(false);
     return [g, d];
   });

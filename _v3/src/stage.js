@@ -849,7 +849,17 @@ export async function stage(canvas, self = false) {
       dz = z - tz;
     x = tx + dx * Math.cos(angle) + dz * Math.sin(angle);
     z = tz + dz * Math.cos(angle) - dx * Math.sin(angle);
-    if (p >= 0.48 && p < 1.2) x = T.MathUtils.clamp(x, -0.91, 0.91);
+    if (p < 1.31) {
+      // A held diagonal drag can swing the camera through a parked car,
+      // then into the customer entering on the left. Keep the path reversible.
+      const crossing = ease(z, 6.1, 7.8) * (1 - ease(z, 12.5, 16.2));
+      const halfLane = lerp(15, 3.35, crossing);
+      x = T.MathUtils.clamp(x, -halfLane, halfLane);
+      const doorway = ease(p, 0.39, 0.53) * (1 - ease(p, 1.06, 1.31));
+      const passing = ease(p, 0.59, 0.68) * (1 - ease(p, 0.91, 1.04));
+      const left = lerp(-0.91, -0.2, passing);
+      x = lerp(x, T.MathUtils.clamp(x, left, 0.91), doorway);
+    }
     y = Math.max(pay ? 0.72 : 0.91, y + pitch * lift * (1 - 0.5 * reach));
     if (pay && !self) {
       if (p < 6.45 || p > 8.85) z = Math.max(z, 1.98);
@@ -899,6 +909,12 @@ export async function stage(canvas, self = false) {
     }
     camera.position.set(x, y, z);
     camera.lookAt(tx, ty, tz);
+    // Separate millimetre-spaced signs at the back of the store in the
+    // depth buffer. Restore the close range before the hand and can arrive.
+    camera.near =
+      0.015 +
+      0.065 * (1 - ease(p, 1.12, 1.52)) +
+      0.27 * (1 - ease(p, 0.31, 0.61));
     camera.fov = fov;
     camera.setViewOffset(
       width,

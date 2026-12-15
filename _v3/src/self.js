@@ -22,8 +22,11 @@ export async function selfCheckout(root, model, staff, hand, track) {
   b(0x12433d, -8, 5, 1, 0.12, 16, 11);
   for (let j = 0; j < 42; j++)
     b(0x165046, -7.9, 5, -4 + j * 0.265, 0.1, 16, 0.185);
-  b(0x083b36, -7.81, 0.15, 1, 0.19, 0.3, 12);
-  put("light", 0xffc98f, -7.78, 0.302, 1, 0.13, 0.022, 12);
+  // Stop at the rear skirting and rest the strip on top of the side trim.
+  const rearEdge = -3.89 + 0.23 / 2;
+  const trimCenter = (7 + rearEdge) / 2;
+  b(0x083b36, -7.81, 0.15, trimCenter, 0.19, 0.3, 7 - rearEdge);
+  put("light", 0xffc98f, -7.78, 0.311, trimCenter, 0.13, 0.022, 7 - rearEdge);
   for (let j = -38; j <= 38; j++) {
     b(j % 5 ? 0x155347 : 0x174439, j * 0.285, 6, -4.06, 0.205, 12, 0.173);
     if (j % 9 === 0)

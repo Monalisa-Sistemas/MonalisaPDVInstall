@@ -212,7 +212,8 @@ function stock() {
   block(0x077886, 0, 0.493, 0, 0.168, 0.088, 0.173, 0.006);
   print(3, 0.493, 0.0865, 0.156, 0.076);
   bottle(milk, 0.56, 0.043, 0.043, 0.03);
-  bottle(0x118797, 0.578, 0.043, 0.043, 0.011);
+  // The cap overlaps the neck vertically, so it needs a wider rim.
+  bottle(0x118797, 0.578, 0.046, 0.046, 0.011);
   slot(0, 0.121);
   bottle(0xf5b136, 0.224, 0.077, 0.077, 0.448);
   bottle(0xffc342, 0.49, 0.036, 0.077, 0.084);
