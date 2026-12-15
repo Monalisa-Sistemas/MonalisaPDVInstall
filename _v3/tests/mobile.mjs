@@ -151,7 +151,7 @@ try {
               const dpr = canvas.width / canvas.clientWidth;
               if (p > 2.1 && p < checkout - 0.1)
                 movingDpr = Math.min(movingDpr, dpr);
-              if ((p > checkout - 0.002 && dpr >= 2.9) || now - start > 15000)
+              if ((p > checkout - 0.002 && dpr >= 2.9) || now - start > 23000)
                 resolve({ p, movingDpr, stillDpr: dpr });
               else requestAnimationFrame(sample);
             });

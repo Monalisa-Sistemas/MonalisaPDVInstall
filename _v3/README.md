@@ -14,6 +14,14 @@ No Windows, extraia o pacote completo, abra **Abrir demonstração.cmd** e mante
 
 Arraste horizontalmente para mudar o ângulo, use dois cliques para recentralizar e role verticalmente ou use as setas, Page Up, Page Down, Home e End. No close do Monstruoso, arraste horizontalmente. No caixa, arraste a lata para a direita ou clique. Use o seletor no topo para trocar entre PDV tradicional e self-checkout. A tela de resumo da venda tradicional é ampliável. A tecla de crédito da tela aceita toque e a rolagem também permite avançar sem selecionar manualmente. Feche com Esc. O som começa desligado. Para verificar o modo de imagens, use o parâmetro `?fallback=1`.
 
+### Ritmo da visita
+
+No rodapé, selecione **Automático** (ícone ▶ no celular) para acompanhar o percurso. A câmera vai até cada parada e aguarda de 3,1 a 5 segundos conforme o tamanho da legenda. A última cena permanece na tela. Selecione ▶ outra vez para rever o mesmo percurso.
+
+Use **Pausar** ou Esc para parar a câmera. A rolagem, a interação com a cena, a navegação manual, a abertura dos diálogos ou a saída da aba interrompem o automático. Para continuar, selecione ▶. O controle aceita Tab e Enter ou Espaço. Com movimento reduzido, a reprodução mantém o tempo de leitura e troca diretamente entre as paradas.
+
+Uma rolagem rápida de ponta a ponta leva cerca de 24 segundos nos dois sentidos com animações ativas. O gesto determina o destino e a câmera suaviza a saída e a chegada. Inverta a rolagem para voltar a partir da posição visível.
+
 ## Reproduzir
 
 Na pasta _v3, com Node 26.14.0 e Chrome instalados para desenvolvimento, use os comandos abaixo. O npm ci requer acesso aos pacotes ou um cache local. O ZIP pronto já inclui o ambiente necessário para o visitante.
@@ -35,6 +43,7 @@ node tests/settlement.mjs
 node tests/opening.mjs
 node tests/early-scroll.mjs
 node tests/mobile.mjs
+node tests/autoplay.mjs
 npm run build
 node tests/baseline.mjs
 npm test

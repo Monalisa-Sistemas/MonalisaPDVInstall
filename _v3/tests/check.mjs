@@ -154,7 +154,7 @@ async function journey(page, last, back = false) {
           const elapsed = performance.now() - start,
             p = window.review.stats().p;
           path.push(p);
-          if (Math.abs(p - (reverse ? 0 : last)) < 0.01 || elapsed > 15000)
+          if (Math.abs(p - (reverse ? 0 : last)) < 0.01 || elapsed > 34000)
             resolve({
               ms: Math.round(elapsed),
               chapters: [...new Set(path.map(Math.round))],
@@ -409,7 +409,8 @@ async function run(width, height, route) {
           Math.abs(step.end - (step === rec.forward ? route.last : 0)) >=
             0.01 ||
           !step.monotone ||
-          step.ms > 14000
+          step.ms < 22000 ||
+          step.ms > 33000
         )
           failures.push(
             "Rolagem " + route.id + " " + width + " " + JSON.stringify(step),
@@ -424,7 +425,7 @@ async function run(width, height, route) {
         (last) => window.review.stats().p >= last - 0.02,
         route.last,
         {
-          timeout: 15000,
+          timeout: 34000,
         },
       );
       await page.reload();
