@@ -41,6 +41,7 @@ node tools/media.mjs --posters
 node tools/media.mjs --self --posters
 node tests/settlement.mjs
 node tests/opening.mjs
+node tests/depth.mjs
 node tests/early-scroll.mjs
 node tests/mobile.mjs
 node tests/autoplay.mjs
@@ -91,6 +92,8 @@ O totem é gerado por `totem.py`. A montagem em `totem.js` e a câmera em `self.
 Os 16 capítulos de cada percurso são paradas narrativas. As posições fracionárias na linha do tempo permitem navegar para uma ação sem perder a transição de entrada. Abertura, loja e escolha da lata são comuns aos dois percursos. Os figurantes usam uma malha fixa ao longo do corredor para não trocar de aparência durante a aproximação.
 
 No self, os nove primeiros itens já estão registrados na tela e organizados nas duas sacolas. A cliente começa junto ao leitor com a lata na mão, passa o código, dá um passo lateral e solta a lata na abertura da segunda sacola. O movimento da câmera segue pelo lado livre do equipamento. A pulseira e a pele adjacente usam anéis da mesma malha. O PDV tem o operador na leitura e o pinpad orientado para a cliente. Nos dois casos a mão direita da cliente aproxima o cartão depois da escolha do crédito. A pose Relaxar do Blender recolhe o polegar quando a mão fica livre. A dobra do cotovelo e o alinhamento do pulso são calculados a cada pose.
+
+Com o Vite na porta 3220, `node tests/depth.mjs` mede a separação da placa do Hortifrúti em relação ao suporte na ida e na volta, em 1366 × 768 e 393 × 852. Também procura sobreposições nas luminárias, na calçada e nos batentes das portas e verifica se a câmera corta os carros ou o cliente na entrada ao girar a vista. No autoatendimento, confere o encontro do rodapé com a faixa de luz e a folga da tampa da embalagem de leite.
 
 O teste `grasp.mjs` usa o Vite na porta 3220 para medir a distância da mão à parede da lata, as dimensões do braço e a folga em relação ao tronco na pose do self. O teste `fling.mjs` usa a prévia na porta 3210 ou a URL configurada em `URL` para verificar rajadas de rolagem, os 16 capítulos, o tempo de viagem e a inversão de sentido.
 

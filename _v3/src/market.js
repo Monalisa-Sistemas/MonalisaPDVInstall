@@ -97,7 +97,9 @@ export function market(parent, fruit, models, drink) {
   ground(parent, 25, 18, -9, false);
   b(0xb09875, 0, 2, -17.5, 25, 5, 0.2);
   b(0x222527, 0, 4.34, -8.8, 25, 0.25, 17.6);
-  for (let i = -12; i <= 12; i++) {
+  // The rows at ±12 m would bury the lights in the walls, with the
+  // brackets exactly flush with the inner wall faces at ±11.89 m.
+  for (let i = -11; i <= 11; i++) {
     b(0x655345, i, 4.11, -8.8, 0.1, 0.21, 17.6);
     if (i % 3 === 0)
       for (let j = -15; j < 0; j += 3) {
@@ -108,11 +110,13 @@ export function market(parent, fruit, models, drink) {
   for (let z = -16; z < 0; z += 3) b(0x937959, 0, 4.02, z, 25, 0.17, 0.12);
   const { place: pack, build } = stock(parent, models, labels());
   for (const d of [-1, 1]) {
-    b(dark, d * 11.98, 2, -9, 0.18, 4, 18);
+    // Meet the ceiling (underside at 4.215 m) even at grazing angles.
+    b(dark, d * 11.98, 2.115, -9, 0.18, 4.23, 18);
     for (const [k, x0] of [1.62, 5.1, 8.6].entries()) {
       const x = d * x0;
-      b(dark, x + d * 0.42, 0.97, -7.9, 0.08, 1.94, 8.18);
-      b(0x103e36, x + d * 0.2, 0.096, -7.9, 0.55, 0.19, 8.18);
+      // Stagger the ends of the back, plinth, trim and shelves.
+      b(dark, x + d * 0.42, 0.97, -7.9, 0.08, 1.94, 8.21);
+      b(0x103e36, x + d * 0.2, 0.096, -7.9, 0.55, 0.19, 8.2);
       shade(parent, x, -7.91, 2.1, 10.45);
       for (let j = 0; j <= 5; j++) {
         b(steel, x + d * 0.41, 1, -3.8 - j * 1.63, 0.07, 2, 0.056);
@@ -130,7 +134,7 @@ export function market(parent, fruit, models, drink) {
       for (let row = 0; row < 5; row++) {
         const y = 0.202 + row * 0.367;
         b(milk, x + d * 0.18, y, -7.9, 0.5, 0.043, 8.18);
-        b(teal, x - d * 0.077, y, -7.9, 0.035, 0.067, 8.18);
+        b(teal, x - d * 0.077, y, -7.9, 0.035, 0.067, 8.19);
         put(
           "light",
           0xffdd92,
@@ -239,7 +243,7 @@ export function market(parent, fruit, models, drink) {
   for (let i = -4; i <= 4; i++) {
     const x = i * 2.14;
     b(dark, x, 1.33, -16.72, 2.13, 2.66, 1.1);
-    b(0xbad9ca, x, 1.27, -16.14, 2, 2.22, 0.08);
+    b(0xbad9ca, x, 1.27, -16.14, 2.02, 2.22, 0.08);
     for (let k = 0; k < 5; k++) {
       const y = k * 0.41 + 0.25;
       b(milk, x, y, -15.89, 2, 0.036, 0.44);

@@ -105,7 +105,8 @@ block(0x122024,0,.384,-.52,1.024,.012,.726,.006,2,1)
 for s in [-1,1]:
     # Low privacy cheeks at the two sides of the keypad.
     block(0x20282e,s*.548,.361,.514,.059,.138,1.005,.029,4)
-    block(0x4a565c,s*.548,.422,.514,.026,.016,.927,.007,2,1)
+    # Raise the metal inlay above the cheek (.430), including after Meshopt.
+    block(0x4a565c,s*.548,.427,.514,.026,.016,.927,.007,2,1)
     # Grooved rubber flank, recessed speaker holes.
     for i in range(9):
         block(0x121b1e,s*.623,.223,-.34+i*.058,.009,.071,.022,.004,1)
