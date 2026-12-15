@@ -7,7 +7,7 @@ import {
   selfFee,
   selfTotals,
 } from "./pricing.js";
-import { makePace } from "./pace.js";
+import { makePace, readingTime } from "./pace.js";
 import { cues, ambience } from "./sound.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -240,10 +240,62 @@ let p = 0,
   ready = false;
 const clamp = gsap.utils.clamp(0, end);
 const max = () => document.documentElement.scrollHeight - innerHeight;
-function goto(n) {
+let playing = false,
+  readingTimer;
+function updateHint() {
+  $("hint").textContent = playing
+    ? "Role para pausar"
+    : index === lastChapter
+      ? "Rever a história"
+      : "Role para explorar";
+}
+function setPlaying(value) {
+  playing = value;
+  clearTimeout(readingTimer);
+  readingTimer = undefined;
+  const button = $("autoplay");
+  button.setAttribute("aria-pressed", String(value));
+  button.title = value
+    ? "Pausar história"
+    : "Reproduzir história automaticamente";
+  updateHint();
+}
+function seek(n) {
   target = clamp(n);
   window.scrollTo(0, (max() * target) / end);
   request();
+}
+function goto(n) {
+  if (playing) setPlaying(false);
+  seek(n);
+}
+function pause() {
+  // Anchor the next gesture at the frame on screen, not a future stop.
+  if (playing) goto(p);
+}
+$("autoplay").onclick = () => {
+  if (playing) return pause();
+  if (p === end) {
+    p = advance(p, 0, 0, true);
+    yaw = pitch = 0;
+  }
+  setPlaying(true);
+  // A gesture may have left us halfway between two camera stops.
+  const stop = chapters.find(({ at }) => at >= p - 0.001);
+  seek(stop.at);
+};
+function readChapter() {
+  if (index === lastChapter) return setPlaying(false);
+  if (readingTimer !== undefined) return;
+  const next = nextChapter();
+  const caption =
+    !self && chapters[index].scene === cart
+      ? $("summary").innerText
+      : $("desc").textContent;
+  readingTimer = setTimeout(() => {
+    readingTimer = undefined;
+    seek(next);
+  }, readingTime(caption));
 }
 // A new gesture can arrive after ScrollTrigger has read the native scroll offset.
 function reverse(delta) {
@@ -253,7 +305,10 @@ addEventListener(
   "wheel",
   (e) => {
     const pixels = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1;
-    if (!e.ctrlKey) reverse((e.deltaY * pixels * end) / max());
+    if (!e.ctrlKey && e.deltaY) {
+      pause();
+      reverse((e.deltaY * pixels * end) / max());
+    }
   },
   { passive: true },
 );
@@ -265,7 +320,10 @@ addEventListener(
   "touchmove",
   (e) => {
     const y = e.touches[0].clientY;
-    if (e.touches.length === 1) reverse(((finger - y) * end) / max());
+    if (e.touches.length === 1) {
+      pause();
+      reverse(((finger - y) * end) / max());
+    }
     finger = y;
   },
   { passive: true },
@@ -275,10 +333,11 @@ ScrollTrigger.create({
   end: () => max(),
   invalidateOnRefresh: true,
   onUpdate: () => {
-    if (!manual) {
-      target = clamp((scrollY * end) / max());
-      request();
-    }
+    // Native scroll positions can round a fractional camera stop to a pixel.
+    if (manual || Math.abs(scrollY - (max() * target) / end) < 1) return;
+    if (playing) setPlaying(false);
+    target = clamp((scrollY * end) / max());
+    request();
   },
 });
 $("sound").onclick = () => {
@@ -310,12 +369,14 @@ function adaptRail() {
 touchRail.addEventListener("change", adaptRail);
 adaptRail();
 function openMenu() {
+  pause();
   $("menu").showModal();
   const active = links[index]?.btn;
   active?.focus({ preventScroll: true });
   active?.scrollIntoView({ block: "center" });
 }
 $("chapters").onclick = $("counter").onclick = openMenu;
+$("download").addEventListener("click", pause);
 if (import.meta.env.MODE !== "pages") {
   $("download").onclick = (event) => {
     event.preventDefault();
@@ -333,6 +394,15 @@ $("action").onclick = () =>
     : goto(nextChapter());
 document.addEventListener("keydown", (e) => {
   if (document.querySelector("dialog[open]")) return;
+  // Native scrolling must start from the visible frame, just like a wheel.
+  // Keep Space on buttons available for activation, including play/pause.
+  if (
+    e.key === "Escape" ||
+    e.key === "ArrowUp" ||
+    e.key === "ArrowDown" ||
+    (e.key === " " && !e.target.closest("button"))
+  )
+    pause();
   const dest = {
     ArrowRight: nextChapter(),
     ArrowLeft: previousChapter(),
@@ -352,6 +422,7 @@ $("scene").ondblclick = () => {
   request();
 };
 $("scene").onpointerdown = (e) => {
+  pause();
   drag = {
     x: e.clientX,
     y: e.clientY,
@@ -401,7 +472,10 @@ $("scene").onpointercancel = () => {
   drag = null;
   request();
 };
-$("expand").onclick = () => $("detail").showModal();
+$("expand").onclick = () => {
+  pause();
+  $("detail").showModal();
+};
 let lastReveal, lastLive, portraitFrame;
 // Measure only when a close-up changes or the viewport is resized. Both
 // the studio can and the totem fill about 48% of the reference frame.
@@ -470,8 +544,7 @@ function paint(now, poster = false) {
     $("next").style.transform = i === end ? "rotate(180deg)" : "";
     $("next").setAttribute("aria-label", i === end ? "Rever" : "Avançar");
     document.body.dataset.step = i;
-    $("hint").textContent =
-      i === end ? "Rever a história" : "Role para explorar";
+    updateHint();
     if (!live && chapters[index].at === 2)
       $("desc").textContent =
         "Acompanhe o Monstruoso da prateleira até o caixa.";
@@ -543,6 +616,7 @@ function tick(now) {
   }
   startedAt ??= now;
   paint(now - startedAt);
+  if (playing && p === target) readChapter();
   if (p !== target) request();
   else if (
     (p < 0.89 || (p < 1.43 && now - startedAt < 9000)) &&
@@ -557,12 +631,14 @@ function tick(now) {
 }
 addEventListener("resize", () => {
   view?.resize();
+  if (playing) seek(target);
   index = -1;
   request();
 });
 document.addEventListener("visibilitychange", () => {
   ambience(sound, p, !muted && !document.hidden);
   if (document.hidden) {
+    pause();
     clearTimeout(breeze);
     cancelAnimationFrame(frame);
     frame = 0;
@@ -611,6 +687,7 @@ async function start() {
   if (param.has("review"))
     window.review = {
       jump(n, seconds = 0, { poster = false } = {}) {
+        if (playing) setPlaying(false);
         manual = true;
         clearTimeout(breeze);
         cancelAnimationFrame(frame);

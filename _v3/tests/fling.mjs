@@ -18,7 +18,7 @@ try {
       await page.evaluate(
         ({ direction, dest }) => {
           const start = performance.now(),
-            seen = new Set();
+            seen = new Map();
           let prev = review.stats().p,
             peak = 0,
             backwards = false;
@@ -26,34 +26,45 @@ try {
           function frame() {
             const p = review.stats().p,
               ms = performance.now() - start;
-            seen.add(document.querySelector("#counter").innerText);
+            const chapter = document.querySelector("#counter").innerText;
+            if (!seen.has(chapter)) seen.set(chapter, ms);
             if ((p - prev) * direction < -0.001) backwards = true;
             peak = Math.max(peak, Math.abs(p - prev));
             prev = p;
-            if (Math.abs(p - dest) < 0.001 || ms > 15000)
+            if (Math.abs(p - dest) < 0.001 || ms > 34000) {
+              // The first and last captions include time at the endpoints.
+              const crossings = [...seen.values()];
               window.finished = {
                 ms: Math.round(ms),
                 count: seen.size,
                 peak,
                 p,
                 backwards,
+                shortestChapterMs: Math.round(
+                  Math.min(
+                    ...crossings.slice(2).map((ms, i) => ms - crossings[i + 1]),
+                  ),
+                ),
               };
-            else requestAnimationFrame(frame);
+            } else requestAnimationFrame(frame);
           }
           frame();
         },
         { direction, dest },
       );
       for (let j = 0; j < 16; j++) await page.mouse.wheel(0, 3000 * direction);
-      await page.waitForFunction(() => window.finished);
+      await page.waitForFunction(() => window.finished, null, {
+        timeout: 35000,
+      });
       const r = await page.evaluate(() => window.finished);
       console.log(self ? "self" : "pdv", direction, JSON.stringify(r));
       assert.ok(
         !r.backwards &&
-          r.ms < 14000 &&
-          r.ms > 11000 &&
+          r.ms < 33000 &&
+          r.ms > 22000 &&
           r.count === 16 &&
           r.peak < 0.082 &&
+          r.shortestChapterMs >= 800 &&
           Math.abs(r.p - dest) < 0.001,
       );
     }
