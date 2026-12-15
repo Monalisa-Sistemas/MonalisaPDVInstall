@@ -288,11 +288,13 @@ export async function stage(canvas, self = false) {
     ratio,
     narrow,
     dpr,
+    motionDpr,
+    stillDpr,
     lastTill,
     phone,
     wasStreet,
     fade = 0;
-  function resize(q) {
+  function resize() {
     // The poster fills the CSS viewport, excluding the Windows scrollbar.
     // Use that same rectangle for projection, drawing buffer and picking.
     width = canvas.clientWidth;
@@ -300,13 +302,14 @@ export async function stage(canvas, self = false) {
     ratio = width / height;
     phone = matchMedia("(max-aspect-ratio: 10/11)").matches;
     narrow = !phone && !matchMedia("(min-aspect-ratio: 77/50)").matches;
-    dpr =
-      q ||
-      Math.min(
-        Math.max(devicePixelRatio, phone ? 1.3 : 1.35),
-        phone ? 1.35 : 1.75,
-        Math.sqrt(3650000 / (width * height)),
-      );
+    const budget = Math.sqrt(3650000 / (width * height));
+    motionDpr = Math.min(
+      Math.max(devicePixelRatio, phone ? 1.3 : 1.35),
+      1.75,
+      budget,
+    );
+    stillDpr = Math.min(Math.max(devicePixelRatio, motionDpr), 3, budget);
+    dpr = motionDpr;
     renderer.setDrawingBufferSize(width, height, dpr);
     camera.aspect = ratio;
   }
@@ -315,7 +318,7 @@ export async function stage(canvas, self = false) {
   const foliage = exterior.children.filter(
     (obj) => obj.name === "Canopy" || obj.name === "Border",
   );
-  function draw(p, time, yaw = 0, pitch = 0) {
+  function draw(p, time, yaw = 0, pitch = 0, portraitFrame) {
     const pay = p >= 2.2,
       split = ease(p, 1.745, 1.959) - ease(p, 2.25, 2.82);
     // The studio close-up is isolated from the shop fog. Fade it out before
@@ -469,7 +472,7 @@ export async function stage(canvas, self = false) {
         1.196,
         1.479,
         -5.99,
-        phone ? (height < 670 ? 78 : 72) : 46,
+        phone ? 72 : 46,
         a,
         phone ? -0.177 : 0,
       ],
@@ -481,7 +484,7 @@ export async function stage(canvas, self = false) {
         1.196,
         1.479,
         -5.99,
-        phone ? (height < 670 ? 78 : 72) : 46,
+        phone ? 72 : 46,
         a,
         phone ? -0.177 : 0,
       ],
@@ -497,7 +500,7 @@ export async function stage(canvas, self = false) {
           -1.48,
           0.635,
           1.44,
-          phone ? (height < 670 ? 78 : 72) : 46,
+          phone ? 72 : 46,
           a,
           phone ? -0.177 : 0,
         ],
@@ -870,9 +873,21 @@ export async function stage(canvas, self = false) {
     // the sky. Ease back to the normal sky UVs as we approach the doors.
 
     const opening = 1 - ease(p, 0, 0.31);
-    const zoom = narrow
+    let zoom = narrow
       ? Math.min(1.5, 1.6 / ratio)
       : lerp(1, Math.min(1, 32 / 9 / ratio), opening);
+    if (phone && portraitFrame) {
+      // The can briefly fills more of the frame as it leaves the shelf.
+      // Ease the crop through both studio rigs without moving the grip.
+      const weight = held
+        ? ease(p, 3.63, 4) * (1 - ease(p, 4, 4.59)) +
+          ease(p, 8.8, 9) * (1 - ease(p, 10.42, 10.55))
+        : ease(p, 1.54, 1.7) * (1 - ease(p, 2.32, 2.53));
+      const lift = ease(p, 1.76, 1.9) * (1 - ease(p, 1.9, 1.99));
+      const scale = portraitFrame.scale * (1 - 0.13 * lift);
+      zoom /= lerp(1, scale, weight);
+      offY = lerp(offY, portraitFrame.center - 0.5 - 0.03 * lift, weight);
+    }
     if (zoom !== 1)
       fov = (360 / pi) * Math.atan(Math.tan((fov * pi) / 360) * zoom);
     if (exterior.visible) {
@@ -906,6 +921,16 @@ export async function stage(canvas, self = false) {
     prepareTill,
     draw,
     resize,
+    reduceQuality() {
+      if (motionDpr > 1) motionDpr = Math.max(1, motionDpr - 0.25);
+    },
+    setStill(still) {
+      // Only the final, static frame pays for the full mobile resolution.
+      const next = phone && still ? stillDpr : motionDpr;
+      if (dpr === next) return;
+      dpr = next;
+      renderer.setDrawingBufferSize(width, height, dpr);
+    },
     creditHit(x, y) {
       if (!sale) return false;
       const ray = new T.Raycaster();

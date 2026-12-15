@@ -34,6 +34,7 @@ node tools/media.mjs --self --posters
 node tests/settlement.mjs
 node tests/opening.mjs
 node tests/early-scroll.mjs
+node tests/mobile.mjs
 npm run build
 node tests/baseline.mjs
 npm test
@@ -85,6 +86,8 @@ No self, os nove primeiros itens já estão registrados na tela e organizados na
 O teste `grasp.mjs` usa o Vite na porta 3220 para medir a distância da mão à parede da lata, as dimensões do braço e a folga em relação ao tronco na pose do self. O teste `fling.mjs` usa a prévia na porta 3210 ou a URL configurada em `URL` para verificar rajadas de rolagem, os 16 capítulos, o tempo de viagem e a inversão de sentido.
 
 Com o Vite na porta 3220, `node tests/clearance.mjs` percorre o atendimento nos dois modos em 1366 × 768 e 390 × 844. São cinco combinações de giro e inclinação em cada posição. O teste usa raios no centro e em quatro regiões periféricas para encontrar superfícies próximas à câmera e verifica a linha de visão da lata durante o manuseio. A mão que segura a lata pode cobrir o rótulo. O teste também compara os vértices do antebraço e da mão com o volume de segurança das sacolas durante a entrega. A prova amostra malhas visíveis sem instanciamento e não substitui a revisão das articulações em movimento.
+
+Com o Vite em execução, `node tests/mobile.mjs` verifica os dois percursos em retrato a 393 × 852, 393 × 700 com área segura simulada e 320 × 568. O teste projeta os vértices da lata entre as abas e a legenda, confere o tamanho dos títulos e mede a resolução do canvas durante a rolagem e em repouso. O WebGL usa resolução adaptativa em movimento e pode chegar a 3× nos quadros estáticos em retrato, respeitando o limite de 3,65 milhões de pixels.
 
 ## Após a avaliação
 
